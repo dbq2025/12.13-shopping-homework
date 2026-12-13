@@ -1,6 +1,6 @@
 # 校园数码商城
 
-一套单商户数码商城，覆盖购物前台与管理后台。当前仅完成开发前规划，尚无可运行应用。
+一套单商户数码商城，覆盖购物前台与管理后台。M1 已提供认证、本人资料和普通用户管理的 9 个接口。共同验收进度见[里程碑](docs/MILESTONES.md)、[后端记录](tests/backend/M1.md)和[前端记录](tests/frontend/M1.md)。
 
 ## 开发入口
 
@@ -8,14 +8,27 @@
 2. 从 [里程碑](docs/MILESTONES.md) 进入 M1，前后端可并行开发。按 [开源来源](docs/REFERENCES.md) 核实复用范围。
 3. 通过浏览器和 Postman 验证同一笔订单的购买、发货、收货和统计。课程答题纸保留在本地，由本人完成。
 
-## 计划中的本机启动顺序
+## 本机启动顺序
 
-以下命令待 M1 建立工程后验证。环境为 JDK 17、Maven、Node.js、npm 和 Docker Desktop。先核对缓存与 Docker 存储，避免未经授权写入 C 盘。
+实测 JDK 17.0.19、Maven 3.9.4、Docker Engine 28.5.1、Compose 2.40.3。前端需要 Node.js 和 npm。先核对缓存与 Docker 存储，已有服务运行时无需重复启动。
 
-1. 根目录从 .env.example 配置本机 .env，填入数据库、Redis、JWT 所需值。使用本机环境变量或 IDE 为 Java 加载同一配置。禁止提交真实凭据。
-2. 根目录运行 `docker compose up -d`，用 `docker compose ps` 检查 MySQL 和 Redis 就绪。首次空库使用 database/schema.sql 和 database/seed.sql，已有数据不覆盖。
-3. 在 codes/backend 运行 `mvn spring-boot:run`，接口端口 8080。
+1. 仅当根目录缺少 `.env` 时，从 `.env.example` 复制并填入独立随机值。建议各空值分别使用 32 随机字节转 64 位十六进制，不加引号。禁止提交真实凭据。Java 从 codes/backend 启动时直接加载根目录配置。
+2. 后端在根目录确认项目名与端口没有被其他项目占用，运行 `docker compose -p campus-mall up -d --wait`，用 `docker compose -p campus-mall ps` 检查 MySQL 和 Redis 就绪。仅绑定回环地址的 13306、16379，数据在项目 docker-data/mysql、docker-data/redis。仅首次空数据目录自动执行 database/schema.sql 和 database/seed.sql，已有数据不覆盖。
+3. 按下方 PowerShell 命令构建并启动后端。访问 http://127.0.0.1:8080/api/auth/captcha 检查 JSON 与 PNG。普通用户自行注册。首次无管理员时按 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 创建，已有管理员不会随配置变动重置。禁用示例用户仅供筛选。
 4. 在 codes/frontend 运行 `npm ci` 和 `npm run dev`，访问 http://localhost:5173/ 或 http://localhost:5173/admin/login 。开发代理转发 /api 和 /uploads 到后端。
-5. 结束时停止应用，根目录执行 `docker compose stop` 保留数据。
+5. 联调结束后各端只停止自己的应用，后端在根目录执行 `docker compose -p campus-mall stop` 保留数据。
 
-M1 补齐实际版本与启动验证。M4 复核空库安装、保留数据重启、构建和测试命令。
+### 后端构建与运行
+
+从项目根目录执行，先确保 Maven 仓库位于非 C 盘，MySQL 和 Redis 均已健康。集成测试使用本项目真实服务，测试注册事务回滚。
+
+```powershell
+New-Item -ItemType Directory -Force -Path .\tmp | Out-Null
+$env:TEMP = $env:TMP = "$PWD\tmp"
+$env:JAVA_TOOL_OPTIONS = "-XX:-UsePerfData -Djava.io.tmpdir=$env:TEMP -Dfile.encoding=UTF-8 -Djava.awt.headless=true"
+Set-Location codes/backend
+mvn package
+if ($LASTEXITCODE -eq 0) { java -jar target/mall-1.0.0.jar }
+```
+
+仅测试用 `mvn test`。首次下载依赖需配置可用的 HTTPS Maven 仓库。本机实际命令和 Postman 集合说明见[后端交接](tests/backend/M1.md)。M4 复核空库安装、保留数据重启、构建和测试命令。

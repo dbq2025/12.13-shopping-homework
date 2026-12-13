@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 510">
+  <defs>
+    <linearGradient id="band" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#bbdbff"/><stop offset="1" stop-color="#5179ce"/></linearGradient>
+    <linearGradient id="shell" x2="1" y2=".55"><stop stop-color="#f7fbff"/><stop offset=".55" stop-color="#c0d9ff"/><stop offset="1" stop-color="#709ce9"/></linearGradient>
+    <linearGradient id="pad" x2="1" y2=".25"><stop stop-color="#0e338b"/><stop offset=".45" stop-color="#4976db"/><stop offset="1" stop-color="#102d80"/></linearGradient>
+    <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <ellipse cx="225" cy="440" rx="127" ry="14" fill="#012071" opacity=".44" filter="url(#blur)"/>
+  <g fill="none" stroke="#fff" opacity=".32">
+    <circle cx="230" cy="243" r="190"/><circle cx="230" cy="243" r="214" stroke-dasharray="2 10"/>
+  </g>
+  <g transform="rotate(-20 230 250)">
+    <path d="M90 276V213C90 29 370 29 370 213V280" fill="none" stroke="#24499d" stroke-width="37"/>
+    <path d="M85 266V205C85 20 365 20 365 205V265" fill="none" stroke="url(#band)" stroke-width="31"/>
+    <path d="M70 205C70 1 380 1 380 205" fill="none" stroke="#eef7ff" stroke-width="3"/>
+    <g transform="rotate(-11 118 302)">
+      <rect x="65" y="225" width="93" height="164" rx="46" fill="url(#shell)"/>
+      <ellipse cx="151" cy="307" rx="49" ry="88" fill="url(#pad)"/>
+      <ellipse cx="166" cy="307" rx="26" ry="59" fill="#102866"/>
+      <ellipse cx="176" cy="307" rx="15" ry="48" fill="#213f8a"/>
+    </g>
+    <g transform="rotate(12 325 320)">
+      <rect x="248" y="219" width="106" height="184" rx="52" fill="url(#pad)"/>
+      <rect x="285" y="223" width="116" height="175" rx="57" fill="url(#shell)"/>
+      <rect x="311" y="228" width="92" height="163" rx="46" fill="url(#band)" stroke="#fff"/>
+      <path d="M362 286l-19 27h12l-5 20 20-28h-12z" fill="#3463d4"/>
+      <rect x="341" y="365" width="16" height="4" rx="2" fill="#4465af"/>
+    </g>
+  </g>
+  <path fill="#fff" d="M65 95l5 16 16 5-16 5-5 16-5-16-16-5 16-5zm320 258 4 13 13 4-13 4-4 13-4-13-13-4 13-4z"/>
+</svg>
