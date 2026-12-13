@@ -1,0 +1,14 @@
+# 开源参考记录
+
+下表是选型阶段静态核对的上游快照。尚未导入代码、素材或依赖，也未验证上游可运行性。
+
+| 来源与许可证 | 候选模块 | 迁移边界 | 实际复用 |
+|---|---|---|---|
+| [LiliShop UI](https://github.com/lilishop/lilishop-ui) · [Apache-2.0](https://github.com/lilishop/lilishop-ui/blob/a84ed343cd099e7e5dea779239ee3e08c323527c/LICENSE) | buyer 的 ShowGoods、Cart、收藏 | 改接单店 SKU 和 Vite，去掉促销和多商家依赖 | 无 |
+| [LiliShop](https://github.com/lilishop/lilishop) · [Apache-2.0](https://github.com/lilishop/lilishop/blob/5ac34028078009526ad2580cba7a65faa0fd2644/LICENSE) | CartServiceImpl、OrderServiceImpl | 参考交易规则，不搬入多服务、优惠和缓存链 | 无 |
+| [Vue3 Element Admin](https://github.com/youlaitech/vue3-element-admin) · [MIT](https://github.com/youlaitech/vue3-element-admin/blob/7c1b0c9945f4a9a128ff2acb2b9e223cae6362f1/LICENSE) | 管理布局、表单表格、分页、请求封装 | 核对路由和状态库版本，去除动态菜单和企业模块 | 无 |
+| [YouLai Boot](https://github.com/youlaitech/youlai-boot) · [Apache-2.0](https://github.com/youlaitech/youlai-boot/blob/b79993cd3f1e5e44fc16d856a9c9dcac37835a1e/LICENSE) | 认证、验证码、JWT、统一异常 | 仅固定角色，检查 JDK 17 和安全框架兼容性 | 无 |
+
+采用前核实目标版本的 LICENSE、NOTICE、文件头和第三方素材权限。若迁移成本过高，记录为设计参考即可。不得引入上游密钥、演示账号数据或来源不明的图片。
+
+实际引入时由对应端在验证记录列出仓库、提交 SHA、上游文件、落地模块、修改及验证结果，随代码保留适用许可、版权、变更及 NOTICE 声明。后端汇总更新本表。
