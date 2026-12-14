@@ -12,6 +12,11 @@ import org.springframework.transaction.annotation.*;
 
 @Service
 public class Checkout {
+    private static final BigDecimal MAX_AMOUNT=new BigDecimal("9999999999.99");
+
+    private static void checkAmount(BigDecimal amount) {
+        if(amount.compareTo(MAX_AMOUNT)>0) throw new ApiException(40001,"订单金额超出范围");
+    }
     private final CartMapper cart;
     private final ProductMapper products;
     private final OrderMapper orders;
@@ -69,6 +74,7 @@ public class Checkout {
             sum=sum.add(price.multiply(BigDecimal.valueOf(e.quantity())));
         }
         // 先占用唯一键，再读购物车。预期合计只有与服务器逐行重算结果一致才会提交。
+        checkAmount(sum);
         orders.insert(user,body,UUID.randomUUID().toString().replace("-",""),sum.toPlainString());
         long id=orders.lastId();
         var quantities=selection(user,body.selection(),true);
@@ -107,6 +113,7 @@ public class Checkout {
             total=total.add(subtotal);
             lines.add(line);
         }
+        checkAmount(total);
         return new Quote(lines,total.toPlainString());
     }
 }

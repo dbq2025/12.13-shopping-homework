@@ -1,0 +1,39 @@
+services:
+  mysql-m4:
+    image: mysql:8.0
+    ports:
+      - "127.0.0.1:23306:3306"
+    environment:
+      MYSQL_DATABASE: campus_mall
+      MYSQL_USER: campus
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./docker-data/m4/mysql:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/migrations/002-products.sql:/docker-entrypoint-initdb.d/03-products.sql:ro
+      - ./database/migrations/002-products-seed.sql:/docker-entrypoint-initdb.d/04-products-seed.sql:ro
+      - ./database/migrations/003-trading.sql:/docker-entrypoint-initdb.d/05-trading.sql:ro
+      - ./database/migrations/003-trading-seed.sql:/docker-entrypoint-initdb.d/06-trading-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -ucampus campus_mall -e 'SELECT 1 FROM user_profile LIMIT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+      start_period: 30s
+  redis-m4:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:26379:6379"
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?required}
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ./docker-data/m4/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
