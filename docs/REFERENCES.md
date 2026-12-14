@@ -5,7 +5,7 @@
 | 来源与许可证 | 候选模块 | 迁移边界 | 实际复用 |
 |---|---|---|---|
 | [LiliShop UI](https://github.com/lilishop/lilishop-ui) · [Apache-2.0](https://github.com/lilishop/lilishop-ui/blob/a84ed343cd099e7e5dea779239ee3e08c323527c/LICENSE) | buyer 的 ShowGoods、Cart、收藏 | 改接单店 SKU 和 Vite，去掉促销和多商家依赖 | 无 |
-| [LiliShop](https://github.com/lilishop/lilishop) · [Apache-2.0](https://github.com/lilishop/lilishop/blob/5ac34028078009526ad2580cba7a65faa0fd2644/LICENSE) | CartServiceImpl、OrderServiceImpl | 参考交易规则，不搬入多服务、优惠和缓存链 | 无 |
+| [LiliShop](https://github.com/lilishop/lilishop) · [Apache-2.0](https://github.com/lilishop/lilishop/blob/5ac34028078009526ad2580cba7a65faa0fd2644/LICENSE) | CartServiceImpl、OrderServiceImpl | 参考交易规则，不搬入多服务、优惠和缓存链 | M3 后端设计对照，未复制源码，见[交易验证](../tests/backend/M3.md) |
 | [Vue3 Element Admin](https://github.com/youlaitech/vue3-element-admin) · [MIT](https://github.com/youlaitech/vue3-element-admin/blob/7c1b0c9945f4a9a128ff2acb2b9e223cae6362f1/LICENSE) | 管理布局、表单表格、分页、请求封装 | 核对路由和状态库版本，去除动态菜单和企业模块 | M1 设计参考，见[前端记录](../tests/frontend/M1.md) |
 | [YouLai Boot](https://github.com/youlaitech/youlai-boot) · [Apache-2.0](https://github.com/youlaitech/youlai-boot/blob/b79993cd3f1e5e44fc16d856a9c9dcac37835a1e/LICENSE) | 认证、验证码、JWT、统一异常 | 仅固定角色，检查 JDK 17 和安全框架兼容性 | M1 设计参考，见[后端记录](../tests/backend/M1.md) |
 

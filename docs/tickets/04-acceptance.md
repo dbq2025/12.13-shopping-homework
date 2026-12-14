@@ -4,7 +4,7 @@
 
 **前置依赖**　M1、M2、M3 全部联调完成
 
-**状态**　blocked
+**状态**　ready-for-agent
 
 ## 分工
 

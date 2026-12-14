@@ -26,6 +26,10 @@ async function signOut() {
     <nav>
       <router-link to="/products">全部商品</router-link>
       <router-link v-if="auth.user?.role==='USER'" to="/favorites">我的收藏</router-link>
+      <template v-if="auth.user?.role==='USER'">
+        <router-link to="/cart">购物车</router-link>
+        <router-link to="/orders">我的订单</router-link>
+      </template>
       <template v-if="auth.user">
       <router-link v-if="auth.user.role === 'ADMIN'" to="/admin/users">用户管理</router-link>
       <router-link to="/profile">个人资料</router-link>

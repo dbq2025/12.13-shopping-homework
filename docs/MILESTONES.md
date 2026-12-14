@@ -6,10 +6,12 @@
 |---|---|---|---|
 | [M1 基础工程与身份认证](tickets/01-foundation.md) | 规格和契约已给出 | 注册登录、权限与资料保存 | done |
 | [M2 商品管理与商城展示](tickets/02-products.md) | M1 | 上架到搜索、选择规格、收藏 | done |
-| [M3 购物车、订单与数据统计](tickets/03-trading.md) | M1、M2 | 同一订单从结算到收货并计入图表 | ready-for-agent |
-| [M4 系统联调与课程验收](tickets/04-acceptance.md) | M1–M3 | 干净环境启动与全流程回归 | blocked |
+| [M3 购物车、订单与数据统计](tickets/03-trading.md) | M1、M2 | 同一订单从结算到收货并计入图表 | done |
+| [M4 系统联调与课程验收](tickets/04-acceptance.md) | M1–M3 | 干净环境启动与全流程回归 | ready-for-agent |
 
-2026-12-13 · M1 共同验收通过，见[前端浏览器记录](../tests/frontend/M1.md)和[后端接口与数据库记录](../tests/backend/M1.md)。M2 共同验收通过，见[前端记录](../tests/frontend/M2.md)和[后端记录](../tests/backend/M2.md)。M3 等待用户通知。
+2026-12-13 · M1 共同验收通过，见[前端浏览器记录](../tests/frontend/M1.md)和[后端接口与数据库记录](../tests/backend/M1.md)。M2 共同验收通过，见[前端记录](../tests/frontend/M2.md)和[后端记录](../tests/backend/M2.md)。
+
+2026-12-14 · M3 共同验收通过。[前端浏览器记录](../tests/frontend/M3.md)与[后端 SQL 核对](../tests/backend/M3.md)确认订单 33 已完成、年度销量和分类占比一致。M4 等待用户通知。
 
 ## 双对话交接
 

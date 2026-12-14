@@ -1,0 +1,341 @@
+{
+  "info": {
+    "name": "M3 交易回归（使用本地环境变量）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080/api"
+    },
+    {
+      "key": "sku",
+      "value": "9"
+    }
+  ],
+  "item": [
+    {
+      "name": "购物车",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/cart/items",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(200));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "购物车未认证",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/cart/items",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(401));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40102));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "管理员购物车",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/cart/items",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(403));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40301));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "本人订单",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/orders",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(200));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "管理订单",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/orders",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(200));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "用户访问后台",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/orders",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(403));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40301));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "重复购物车项",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/orders/preview",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"source\":\"CART\",\"cartItemIds\":[\"1\",\"1\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(400));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40001));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "库存不足",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/orders/preview",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"source\":\"DIRECT\",\"skuId\":\"{{sku}}\",\"quantity\":2147483647}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(409));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40903));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "无效年份",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/statistics/monthly-sales?year=12",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(400));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(40001));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "月销量",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/statistics/monthly-sales?year=2026",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(200));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "分类统计",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/statistics/category-orders?year=2026",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\", () => pm.response.to.have.status(200));",
+              "pm.test(\"业务码\", () => pm.expect(pm.response.json().code).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

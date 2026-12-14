@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.statistics.StatisticsMapper">
+  <sql id="sales">
+    FROM mall_order o JOIN order_item i ON i.order_id=o.id
+    WHERE o.status IN ('PENDING_SHIPMENT','SHIPPED','COMPLETED')
+      AND o.paid_at >= MAKEDATE(#{year},1) AND o.paid_at &lt; MAKEDATE(#{year},1)+INTERVAL 1 YEAR
+  </sql>
+  <select id="months" resultType="com.campus.mall.statistics.StatisticsMapper$Monthly">
+    SELECT MONTH(o.paid_at) month,SUM(i.quantity) quantity
+    <include refid="sales"/> GROUP BY MONTH(o.paid_at)
+  </select>
+  <select id="categories" resultType="com.campus.mall.statistics.StatisticsMapper$Category">
+    SELECT category_id,MAX(CASE WHEN rn=1 THEN category_name END) latestName,COUNT(DISTINCT order_id) orderCount
+    FROM (
+      SELECT i.category_id,i.category_name,i.order_id,
+        ROW_NUMBER() OVER(PARTITION BY i.category_id ORDER BY o.paid_at DESC,o.id DESC,i.id DESC) rn
+      <include refid="sales"/>
+    ) ranked GROUP BY category_id ORDER BY category_id
+  </select>
+</mapper>

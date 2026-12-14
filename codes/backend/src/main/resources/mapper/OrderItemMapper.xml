@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.order.OrderItemMapper">
+  <select id="offer" resultType="com.campus.mall.order.OrderItemMapper$Offer">
+    SELECT p.name,c.id,c.name categoryName,s.color,s.model,s.price,s.stock
+    FROM product_sku s JOIN product p ON p.id=s.product_id JOIN product_category c ON c.id=p.category_id
+    WHERE s.id=#{sku} AND s.active=1 AND p.deleted=0 AND p.status='ON_SALE'
+  </select>
+  <update id="deduct">
+    UPDATE product_sku SET stock=stock-#{quantity} WHERE id=#{sku} AND active=1 AND stock>=#{quantity}
+  </update>
+  <update id="restore">
+    UPDATE product_sku SET stock=stock+#{item.quantity} WHERE id=#{item.skuId}
+  </update>
+  <insert id="insert">
+    INSERT INTO order_item(order_id,sku_id,product_name,category_id,category_name,color,model,unit_price,quantity)
+    VALUES(#{id},#{item.skuId},#{item.productName},#{item.categoryId},#{item.categoryName},
+           #{item.color},#{item.model},#{item.unitPrice},#{item.quantity})
+  </insert>
+  <select id="lines" resultType="com.campus.mall.order.Orders$Line">
+    SELECT sku_id,product_name,category_id,category_name,color,model,unit_price,quantity,
+           unit_price*quantity subtotal FROM order_item WHERE order_id=#{id} ORDER BY sku_id
+  </select>
+</mapper>

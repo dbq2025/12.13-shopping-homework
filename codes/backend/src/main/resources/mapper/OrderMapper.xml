@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.order.OrderMapper">
+  <select id="existing" resultType="long">
+    SELECT id FROM mall_order WHERE user_id=#{user} AND request_id=#{request}
+  </select>
+  <insert id="insert">
+    INSERT INTO mall_order(user_id,request_id,order_no,amount,status,receiver,phone,address,created_at)
+    VALUES(#{user},#{body.requestId},#{number},#{amount},'PENDING_PAYMENT',#{body.receiver},
+           #{body.phone},#{body.address},UTC_TIMESTAMP(6)+INTERVAL 8 HOUR)
+  </insert>
+  <select id="lastId" resultType="long">SELECT LAST_INSERT_ID()</select>
+  <sql id="summary">
+    id,order_no,user_id,status,amount,DATE_FORMAT(created_at,'%Y-%m-%dT%H:%i:%s.%f+08:00') createdAt
+  </sql>
+  <select id="header" resultType="com.campus.mall.order.Orders$Header">
+    SELECT <include refid="summary"/>,receiver,phone,address,
+      DATE_FORMAT(paid_at,'%Y-%m-%dT%H:%i:%s.%f+08:00') paidAt,
+      DATE_FORMAT(shipped_at,'%Y-%m-%dT%H:%i:%s.%f+08:00') shippedAt,
+      DATE_FORMAT(completed_at,'%Y-%m-%dT%H:%i:%s.%f+08:00') completedAt,
+      DATE_FORMAT(cancelled_at,'%Y-%m-%dT%H:%i:%s.%f+08:00') cancelledAt
+    FROM mall_order WHERE id=#{id} <if test="user!=null">AND user_id=#{user}</if>
+  </select>
+  <select id="page" resultType="com.campus.mall.order.Orders$Summary">
+    SELECT <include refid="summary"/> FROM mall_order
+    <where>
+      <if test="user!=null">AND user_id=#{user}</if>
+      <if test="status!=null">AND status=#{status}</if>
+      <if test="number!=null">AND order_no=#{number}</if>
+    </where>
+    ORDER BY id DESC
+  </select>
+  <update id="transition">
+    UPDATE mall_order SET status=#{to},
+    <choose>
+      <when test="to.name()=='PENDING_SHIPMENT'">paid_at</when>
+      <when test="to.name()=='SHIPPED'">shipped_at</when>
+      <when test="to.name()=='COMPLETED'">completed_at</when>
+      <otherwise>cancelled_at</otherwise>
+    </choose>
+    =UTC_TIMESTAMP(6)+INTERVAL 8 HOUR
+    WHERE id=#{id} AND status=#{from} <if test="user!=null">AND user_id=#{user}</if>
+  </update>
+</mapper>

@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(BearerFilter.PUBLIC.toArray(String[]::new)).permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/uploads/**", "/api/categories",
                                 "/api/home", "/api/products", "/api/products/*").permitAll()
-                        .requestMatchers("/api/favorites/**").hasRole("USER")
+                        .requestMatchers("/api/favorites/**", "/api/cart/**", "/api/orders/**").hasRole("USER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(h -> h

@@ -46,3 +46,15 @@ docker compose -p campus-mall exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mys
 ```
 
 仅 database/migrations 直属 SQL 放行版本管理，备份禁止放在该目录。
+
+### M3 购物车、订单与统计
+
+[后端验证](tests/backend/M3.md) · [前端验证](tests/frontend/M3.md)。从已有 M2 库升级时，先确认原数据目录和 M1 演示用户仍在。在根目录依次执行，任一步失败先停止排查。重建本项目 MySQL 会短暂中断数据库连接。
+
+```powershell
+docker compose -p campus-mall up -d --no-deps --wait mysql
+docker compose -p campus-mall exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ucampus campus_mall < /docker-entrypoint-initdb.d/05-trading.sql'
+docker compose -p campus-mall exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ucampus campus_mall < /docker-entrypoint-initdb.d/06-trading-seed.sql'
+```
+
+05 创建购物车、订单和明细表。06 为普通示例用户添加 2025、2026 年已完成的脱敏订单，不扣原有库存，并添加「并发测试耳机」单库存规格。并发验证后取消待付款测试单即可恢复库存。全新数据目录由 MySQL 按挂载编号初始化，该路径待 M4 验证。

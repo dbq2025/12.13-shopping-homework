@@ -61,3 +61,4 @@ redis-data/
 !/database/seed.sql
 !/database/migrations/*.sql
 .workbuddy/
+开发总结-*.md

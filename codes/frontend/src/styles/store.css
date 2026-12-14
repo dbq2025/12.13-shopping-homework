@@ -31,3 +31,12 @@
 .sidebar a { padding:8px 12px; margin:0 }
 .sku { grid-template-columns:1fr 1fr }
 }
+
+.trade-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px 0; border-bottom:1px solid #e6edf8; overflow-wrap:anywhere }
+.trade-row .grow { flex:1 1 180px; min-width:0 }
+.trade-row.end { justify-content:flex-end; border:none }
+.trade-row.end strong { font-size:22px; color:#205de2 }
+.trade-row .el-button { margin:0 }
+.trade-row + .el-form { max-width:580px }
+.trade-note { color:#61718d; font-size:14px }
+@media(min-width:761px) and (max-width:850px){ .admin { display:block } }

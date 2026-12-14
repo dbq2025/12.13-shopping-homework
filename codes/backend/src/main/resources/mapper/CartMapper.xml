@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.cart.CartMapper">
+  <select id="list" resultType="com.campus.mall.cart.CartMapper$Item">
+    SELECT c.id,p.id productId,s.id skuId,p.name,p.cover,s.color,s.model,s.price,s.stock,c.quantity,c.selected,
+           (p.deleted=0 AND p.status='ON_SALE' AND s.active=1 AND s.stock>=c.quantity) available
+    FROM cart_item c JOIN product_sku s ON s.id=c.sku_id JOIN product p ON p.id=s.product_id
+    WHERE c.user_id=#{user} <if test="id!=null">AND c.id=#{id}</if> ORDER BY c.id DESC
+  </select>
+  <select id="entry" resultType="com.campus.mall.cart.CartMapper$Entry">
+    SELECT sku_id,quantity,selected FROM cart_item WHERE id=#{id} AND user_id=#{user}
+    <if test="lock">FOR UPDATE</if>
+  </select>
+  <select id="product" resultType="long">SELECT product_id FROM product_sku WHERE id=#{sku}</select>
+  <select id="stock" resultType="int">
+    SELECT s.stock FROM product_sku s JOIN product p ON p.id=s.product_id
+    WHERE s.id=#{sku} AND s.active=1 AND p.deleted=0 AND p.status='ON_SALE'
+  </select>
+  <insert id="add">
+    INSERT INTO cart_item(user_id,sku_id,quantity) VALUES(#{user},#{sku},#{quantity})
+    ON DUPLICATE KEY UPDATE quantity=quantity+#{quantity},selected=1
+  </insert>
+  <update id="change">
+    UPDATE cart_item SET quantity=COALESCE(#{quantity},quantity), selected=COALESCE(#{selected},selected)
+    WHERE id=#{id} AND user_id=#{user}
+  </update>
+  <delete id="remove">
+    DELETE FROM cart_item WHERE user_id=#{user} <if test="id!=null">AND id=#{id}</if>
+  </delete>
+</mapper>
