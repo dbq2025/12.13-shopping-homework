@@ -26,14 +26,18 @@ onMounted(()=>load())
 </script>
 <template>
 <section :class="{shop:!admin}">
-  <h1>{{admin?'订单管理':'我的订单'}}</h1>
+  <h1>{{admin?'订单管理':'我的订单'}} <small>共 {{total}} 笔</small></h1>
   <div class="list">
     <div class="filters">
       <ElInput v-if="admin" v-model="orderNo" placeholder="完整订单号" clearable @keyup.enter="load()"/>
-      <ElSelect v-model="status" clearable placeholder="全部状态">
+      <ElSelect v-if="admin" v-model="status" clearable placeholder="全部状态">
         <ElOption v-for="(label,value) in states" :key="value" :label="label" :value="value"/>
       </ElSelect>
-      <ElButton type="primary" :loading="busy" @click="load()">查询</ElButton>
+      <div class="tabs" v-else>
+        <button :aria-pressed="!status" :disabled="busy" @click="status=undefined;load()">全部订单</button>
+        <button v-for="(label,value) in states" :key="value" :aria-pressed="status===value" :disabled="busy" @click="status=value;load()">{{label}}</button>
+      </div>
+      <ElButton v-if="admin" type="primary" :loading="busy" @click="load()">查询</ElButton>
     </div>
     <p v-if="error" class="error">{{error}} <ElButton @click="load()">重试</ElButton></p>
     <template v-else>

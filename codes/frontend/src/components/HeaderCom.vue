@@ -28,7 +28,7 @@ async function signOut() {
       <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
         <path fill="currentColor" d="M2 11 20 3l18 8-18 8zM4 15l14 6v16L4 30zm32 0-14 6v16l14-7z"/>
         <path fill="white" d="m20 8 6 3-6 3-6-3zM8 21l6 3v3l-6-3z"/>
-      </svg>校园数码商城
+      </svg>校园数码商城 <small v-if="route.meta.admin">管理后台</small>
     </router-link>
     <form v-if="!route.meta.admin" class="quick" role="search" @submit.prevent="search">
       <input v-model="keyword" type="search" placeholder="搜索商品名称" aria-label="搜索商品名称"/>
@@ -42,7 +42,7 @@ async function signOut() {
         <router-link v-if="auth.user" to="/orders">我的订单</router-link>
       </template>
       <template v-if="auth.user">
-        <router-link v-if="auth.user.role==='ADMIN'" to="/admin/users">管理后台</router-link>
+        <router-link v-if="auth.user.role==='ADMIN'&&!route.meta.admin" to="/admin/users">管理后台</router-link>
         <router-link to="/profile">个人资料</router-link>
         <button :disabled="busy" @click="signOut">退出登录</button>
       </template>
@@ -56,6 +56,8 @@ async function signOut() {
 <style scoped>
 .mast { padding:14px max(4%, (100% - 1240px)/2); gap:16px 3%; color:var(--ink); font-size:14px }
 .brand { font-size:21px; letter-spacing:-.6px; gap:8px }
+.brand small { font-size:14px; color:var(--blue); border-left:1px solid #dbe2ed; padding-left:12px }
+nav a.router-link-active { color:var(--blue) }
 .brand svg { color:var(--blue) }
 a,button { display:inline-flex; align-items:center; gap:6px; color:inherit; white-space:nowrap }
 button { background:none; border:0; padding:0; font:inherit; cursor:pointer }

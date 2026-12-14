@@ -10,6 +10,7 @@ const authPage = () => import('../views/auth/AuthPage.vue')
 const errorPage = () => import('../views/error/ErrorPage.vue')
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior:()=>({top:0}),
   routes: [
     { path: '/', component: FrontLayout, children: [
       { path: '', name:'Home', component:()=>import('../views/store/Home.vue') },

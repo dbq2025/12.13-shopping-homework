@@ -30,7 +30,7 @@ watch(index,()=>noCover.value=false)
 <template>
   <section class="desk" aria-label="自习桌推荐轮播" @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
     <div class="copy">
-      <div class="intro"><ShopIcon name="book"/>自习桌精选</div>
+      <div class="intro">自习桌精选</div>
       <div aria-live="polite" aria-atomic="true">
         <h2 :title="current.name">{{current.name}}</h2>
         <div class="price">¥{{current.minPrice}} <small>起</small></div>

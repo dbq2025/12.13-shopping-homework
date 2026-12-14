@@ -10,7 +10,10 @@ const paths: Record<string,string> = {
   鼠标:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',
   显示器:'M2 4h20v13H2ZM12 17v4M8 21h8',
   next:'m9 5 7 7-7 7',
-  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  orders:'M5 3h14v18l-4-2-3 2-3-2-4 2ZM9 8h6M9 12h5',
+  chart:'M4 20V10M12 20V4M20 20V8',
+  circle:'M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z',
+  box:'M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7 5l9 5',
   grid:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
 }
 </script>

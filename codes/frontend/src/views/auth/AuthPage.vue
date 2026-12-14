@@ -6,7 +6,7 @@ import { login, register } from '../../api/auth'
 import { ApiError, messageOf } from '../../utils/request'
 import { useAuth } from '../../stores/auth'
 import CaptchaImage from '../../components/CaptchaImage.vue'
-import headphones from '../../styles/headphones.svg'
+import desk from '../../assets/showcase/desk0.webp'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,7 +54,7 @@ async function submit() {
 </script>
 <template>
   <section class="access">
-    <div class="art"><img :src="headphones" alt=""></div>
+    <div class="art"><img :src="desk" alt=""></div>
     <div class="access-form">
       <h1>{{ title }}</h1>
       <p v-if="admin">请使用管理员账号进入后台</p>

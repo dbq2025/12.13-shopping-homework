@@ -8,5 +8,5 @@ defineProps<{quote:Quote}>()
     <span>¥ {{line.unitPrice}} × {{line.quantity}}</span>
     <b>¥ {{line.subtotal}}</b>
   </div>
-  <div class="trade-row end">订单合计 <strong>¥ {{quote.amount}}</strong></div>
+  <div class="due">订单合计 <strong>¥ {{quote.amount}}</strong></div>
 </template>

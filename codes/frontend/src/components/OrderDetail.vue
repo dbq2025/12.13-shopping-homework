@@ -17,6 +17,13 @@ const available=computed<Action[]>(()=>{
     default: return []
   }
 })
+const steps=computed(()=>{
+  const o=data.value
+  if(!o) return []
+  const first={label:'提交订单',time:o.createdAt}
+  if(o.status==='CANCELLED') return [first,{label:'订单取消',time:o.cancelledAt}]
+  return [first,{label:'付款',time:o.paidAt},{label:'发货',time:o.shippedAt},{label:'确认收货',time:o.completedAt}]
+})
 async function load(){
   const id=String(route.params.id)
   error.value=''
@@ -47,15 +54,17 @@ watch(()=>route.params.id,load,{immediate:true})
 <template>
 <section :class="{shop:!admin}">
   <router-link :to="admin?'/admin/orders':'/orders'">← 返回订单列表</router-link>
-  <h1>订单详情</h1>
+  <h1>订单详情 <small v-if="data">订单号 {{data.orderNo}}</small></h1>
   <div class="list">
     <p v-if="error" class="error">{{error}} <ElButton @click="load">重试</ElButton></p>
     <template v-else-if="data">
-      <div class="trade-row">
-        <strong>订单号 {{data.orderNo}}</strong><OrderStatus :status="data.status"/>
-      </div>
-      <p class="trade-note">下单时间 {{data.createdAt.slice(0,19).replace('T',' ')}}</p>
-      <p style="overflow-wrap:anywhere">收货信息　{{data.receiver}}　{{data.phone}}　{{data.address}}</p>
+      <div class="orderhead"><OrderStatus :status="data.status"/> <strong>订单进度</strong></div>
+      <ol class="timeline">
+        <li v-for="step in steps" :key="step.label" :class="{done:step.time}">
+          {{step.label}}<time>{{step.time?.slice(0,19).replace('T',' ')||'—'}}</time>
+        </li>
+      </ol>
+      <p class="address"><strong>收货信息</strong>　{{data.receiver}}　{{data.phone}}　{{data.address}}</p>
       <OrderSummary :quote="data"/>
       <div class="trade-row end" v-if="available.length">
         <ElButton v-for="action in available" :key="action" :disabled="busy"

@@ -3,14 +3,18 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElInput, ElSelect, ElOption, ElButton, ElMessage } from 'element-plus'
 import { categories, pricePattern, money, type Category } from '../api/product'
 import { messageOf } from '../utils/request'
-const props=defineProps<{admin?:boolean; initial?:string; keyword?:string}>()
+const props=defineProps<{admin?:boolean; initial?:string; keyword?:string; min?:string; max?:string}>()
 const emit=defineEmits<{search:[params:Record<string,string>]}>()
 const options=ref<Category[]>([])
-const fields=reactive({keyword:props.keyword||'',categoryId:props.initial||'',minPrice:'',maxPrice:'',status:''})
+const fields=reactive({keyword:props.keyword||'',categoryId:props.initial||'',minPrice:props.min||'',maxPrice:props.max||'',status:''})
 async function load(){
   try { options.value=await categories() } catch(e){ ElMessage.error(messageOf(e)) }
 }
 onMounted(load)
+function clear(){
+  Object.assign(fields,{keyword:'',categoryId:'',minPrice:'',maxPrice:'',status:''})
+  search()
+}
 function search(){
   const params:Record<string,string>={}
   for(const [key,value] of Object.entries(fields)){
@@ -36,5 +40,6 @@ function search(){
     <ElOption value="ON_SALE" label="已上架"/><ElOption value="OFF_SALE" label="已下架"/>
   </ElSelect>
   <ElButton type="primary" native-type="submit">搜索</ElButton>
+  <ElButton text @click="clear">重置</ElButton>
 </form>
 </template>

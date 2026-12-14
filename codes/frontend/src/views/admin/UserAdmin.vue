@@ -64,7 +64,7 @@ async function toggle(user: User) {
 }
 </script>
 <template>
-  <h1>用户管理</h1>
+  <h1>用户管理 <small>共 {{total}} 人</small></h1>
   <section class="list">
     <form class="filters" @submit.prevent="load(1)">
       <el-input v-model="filter.keyword" placeholder="搜索邮箱或昵称" clearable />
@@ -110,4 +110,3 @@ async function toggle(user: User) {
     </el-dialog>
   </section>
 </template>
-

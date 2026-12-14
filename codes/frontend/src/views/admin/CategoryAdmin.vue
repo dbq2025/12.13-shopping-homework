@@ -40,21 +40,21 @@ async function remove(id:string,name:string){
 }
 </script>
 <template>
+<h1>分类管理 <small>共 {{total}} 类</small></h1>
 <section class="list">
-<h1>分类管理</h1>
 <form class="filters" @submit.prevent="load()">
 <ElInput v-model="keyword" clearable placeholder="分类名称"/>
 <ElButton native-type="submit" :loading="busy">查询</ElButton>
 <ElButton type="primary" @click="edit()">新增分类</ElButton>
 </form>
-<ElTable :data="rows"><ElTableColumn prop="name" label="分类名称"/><ElTableColumn prop="sort" label="排序"/>
+<ElTable :data="rows"><ElTableColumn prop="name" label="分类名称"/><ElTableColumn prop="sort" label="排序值"/>
 <ElTableColumn label="操作" width="160"><template #default="{row}">
 <ElButton link type="primary" @click="edit(row.id)">编辑</ElButton>
 <ElButton link type="danger" @click="remove(row.id,row.name)">删除</ElButton>
 </template></ElTableColumn></ElTable>
 <ElPagination :page-size="10" :current-page="page" :total="total" layout="total,prev,pager,next" @current-change="load"/>
 <ElDialog :model-value="!!form" width="min(420px,94%)" :title="form?.id?'编辑分类':'新增分类'" @close="form=undefined">
-<div v-if="form">分类名称<ElInput v-model="form.name"/><p>排序 <ElInputNumber v-model="form.sort" :precision="0"/></p>
+<div v-if="form">分类名称<ElInput v-model="form.name"/><p>排序值 <ElInputNumber v-model="form.sort" :precision="0"/></p>
 <ElButton type="primary" :loading="busy" @click="save">保存</ElButton></div>
 </ElDialog>
 </section>

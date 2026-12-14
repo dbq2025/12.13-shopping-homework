@@ -14,9 +14,9 @@
 
 | 仓库与许可 | 参考文件 | 实际范围 |
 |---|---|---|
-| [Vercel Commerce](https://github.com/vercel/commerce) [MIT](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/license.md) | [主次布局](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/components/grid/three-items.tsx)、[商品图](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/components/grid/tile.tsx) | T2 借鉴大图优先、商品留白与价格层级，改为 Vue 桌面热点和四列网格。画廊与规格待 T3 |
-| [Medusa Storefront](https://github.com/medusajs/nextjs-starter-medusa) [MIT](https://github.com/medusajs/nextjs-starter-medusa/blob/9818886f06e493cb2249733d114d339aa216ef00/LICENSE) | [购物车](https://github.com/medusajs/nextjs-starter-medusa/blob/9818886f06e493cb2249733d114d339aa216ef00/src/modules/cart/templates/index.tsx) | T4 候选，双栏及吸附摘要，尚未采用 |
-| [mall-admin-web](https://github.com/macrozheng/mall-admin-web) [Apache-2.0](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/LICENSE) | [商品管理](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/src/views/pms/product/index.vue)、[订单进度](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/src/views/oms/order/orderDetail.vue) | T5 候选，筛选与批量操作，尚未采用 |
+| [Vercel Commerce](https://github.com/vercel/commerce) [MIT](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/license.md) | [主次布局](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/components/grid/three-items.tsx)、[商品图](https://github.com/vercel/commerce/blob/f7521d57d29f0eb3d23c1399cf9bb299d61fcd21/components/grid/tile.tsx) | T2 借鉴大图优先、商品留白与价格层级，改为 Vue 桌面热点和四列网格。T3 使用主图、缩略图和选中规格联动 |
+| [Medusa Storefront](https://github.com/medusajs/nextjs-starter-medusa) [MIT](https://github.com/medusajs/nextjs-starter-medusa/blob/9818886f06e493cb2249733d114d339aa216ef00/LICENSE) | [购物车](https://github.com/medusajs/nextjs-starter-medusa/blob/9818886f06e493cb2249733d114d339aa216ef00/src/modules/cart/templates/index.tsx) | T4 采用桌面双栏和吸附摘要，窄屏顺序排列，金额来自已有报价接口 |
+| [mall-admin-web](https://github.com/macrozheng/mall-admin-web) [Apache-2.0](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/LICENSE) | [商品管理](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/src/views/pms/product/index.vue)、[订单进度](https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/src/views/oms/order/orderDetail.vue) | T5 分离筛选和批量操作，订单进度基于已有时间字段 |
 
 ## 素材和映射
 
@@ -31,3 +31,10 @@ Generate a very wide 3:2 landscape premium product photograph, for a designer co
 ### 商品图集提示词
 
 Landscape 3:2 clean product photography contact sheet of EXACTLY 8 separate isolated product photos in an invisible precise grid of FOUR columns by TWO rows of equal size. No dividers or seams. Pure seamless light cool gray (#f4f6f9) studio background throughout. Each product centered with generous padding within its rectangle, totally separate with soft small contact shadow, whole object visible. Top row from left to right: navy black over-ear headphones standing upright angled, black compact mechanical keyboard angled with cobalt escape key, graphite black wireless mouse at 3/4 angle, silver desktop monitor on stand with vivid blue wave abstract wallpaper. Bottom row left to right: white over ear headphones lying on their side, white compact mechanical keyboard with blue special keys angled, silver white wireless mouse angled, white desktop monitor on stand with abstract turquoise and lavender gradient wallpaper. All eight items rendered as beautiful premium industrial design studio product photos, NO captions, NO words, NO logos, no other objects. Correct grid with centers x 12.5%,37.5%,62.5%,87.5% y 25%,75%.
+
+## T3–T5 · 2026-12-14
+
+- T2 通过后移除自习桌标题的书本图标。ProductCard 价格整体禁止折行，名称单行省略。ProductImage 在卡片、画廊、购物车和管理列表共用。仅初始化路径支持黑白示意图，依据规格颜色选择同分类图，其他颜色沿用原始映射。上传图不变，编辑器始终读取原始地址。登录和注册复用书桌场景，无新增图片与依赖。
+- 商品列表将关键词、价格、分类与页码写入 URL，收藏也保留页码。规格变化同时更新可选型号、库存、价格和购买数量。账户表单和错误页延续相同字体和留白。
+- 购物车继续按分计算，提交只用后端报价。桌面右栏固定在滚动区内，1050px 以下改为单栏。订单明细按接口快照展示，不拼接当前商品图。时间线只显示已返回的时间，已取消订单采用提交和取消两个节点。
+- 后台把商品、分类、订单和用户归入商城运营，统计入口单列。商品弹窗分为基本信息、图片、规格与库存。用户和分类沿用原有编辑及确认逻辑。统计内容留待 T6。

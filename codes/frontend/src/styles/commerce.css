@@ -1,0 +1,129 @@
+:root { background:#f4f6f9; color:var(--ink); --rule:#e4eaf2; --muted:#596b84 }
+.front { padding:28px 4% 52px }
+.shop { width:min(1240px,100%) }
+.shop h1, .admin h1 { margin:0 0 22px; line-height:1.4 }
+h1 small { margin-left:10px; font-size:14px; font-weight:400; color:var(--muted) }
+h2 { font-size:20px; margin:0 0 20px }
+.list,.panel,.access,.detail { border-radius:18px; box-shadow:0 5px 24px #152f5b06; border:1px solid var(--rule) }
+.list { padding:26px 30px }
+.blank { padding:64px 18px; text-align:center; color:var(--muted); grid-column:1/-1 }
+.art img { height:100%; object-fit:cover; object-position:58% }
+.panel h1 svg { margin-right:10px; color:var(--blue) }
+.panel .el-button { width:100% }
+.error-code { font-size:56px; color:var(--blue) }
+.front:has(.collection) { background:white }
+.collection .filters,.admin form.filters { background:#f4f6fa; padding:16px; border-radius:14px; margin-bottom:24px }
+.collection .filters .el-input:first-child { flex:1 1 200px }
+.filters .el-input__wrapper,.filters .el-select__wrapper,.filters .el-button { min-height:38px }
+.collection .grid { row-gap:30px }
+.collection .el-pagination { justify-content:center; margin-top:36px }
+.collection .goods .el-button { float:none; margin:6px 0 0 }
+.detail { padding:clamp(20px,3vw,42px); grid-template-columns:repeat(2,minmax(0,1fr)) }
+.gallery .hero { display:block; aspect-ratio:1.24; padding:5%; background:#f2f5f9; border-radius:16px }
+.gallery button { margin:0 8px 8px 0 }
+.gallery button[aria-pressed=true] { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) }
+.gallery small,.description,.trade-row .grow { color:var(--muted); font-size:14px }
+.purchase>a { display:inline-block; font-weight:600; margin:0 0 8px }
+.purchase h1 { margin-bottom:14px; font-size:30px }
+.offer,.quantity,.buy,.due,.summary p,.orderhead,.product-name { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.offer { background:#f1f6ff; border-radius:12px; padding:12px 18px; justify-content:space-between }
+.offer b,.due strong { color:var(--blue); font:700 26px/1.4 'Segoe UI',sans-serif; font-variant-numeric:tabular-nums }
+.available { color:#08736d }
+.variants p { font-weight:600; margin:18px 0 8px }
+.variants .el-button { margin:0 8px 6px 0; min-width:76px; min-height:36px; height:auto; white-space:normal }
+.variants .el-button--primary { color:var(--blue); background:#eef4ff; border-color:var(--blue) }
+.quantity { margin:18px 0 22px }
+.quantity .el-input-number { width:126px }
+.quantity .el-button { margin-left:auto }
+.quantity [aria-pressed=true] { color:#bc4141 }
+.quantity svg,.buy svg { margin-right:6px }
+.buy .el-button,.summary .el-button { flex:1 1 120px; margin:0; height:48px; font-size:16px; font-weight:600; border-radius:12px }
+.description { white-space:pre-wrap; border-top:1px solid var(--rule); padding-top:18px; margin:22px 0 0 }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,32%); align-items:start; gap:22px }
+.wide { grid-column:1/-1; margin:0 }
+.summary { position:sticky; top:18px }
+.summary p,.due { justify-content:space-between }
+.summary .el-button { width:100%; margin-top:20px }
+.summary a { display:block; text-align:center; margin-top:16px }
+.summary p { border-bottom:1px solid var(--rule); padding-bottom:18px }
+.due { margin-top:22px; justify-content:flex-end }
+.summary .due { justify-content:space-between }
+.trade-row .grow strong,.trade-row .grow a { color:var(--ink); font-size:16px; font-weight:600; line-height:2 }
+.trade-row .grow a:hover { color:var(--blue) }
+.mini,.product-name .thumb { border-radius:10px; object-fit:contain; background:#f2f5fa; padding:4px }
+.mini { width:86px; height:86px }
+.basket .trade-row:first-child,.summary h2+.trade-row { padding-top:0 }
+.basket .trade-row:last-child { border:0; padding-bottom:0 }
+.summary .trade-row { gap:6px }
+.summary .grow { flex-basis:100% }
+.shipping .el-form { display:grid; grid-template-columns:1fr 1fr; column-gap:22px }
+.shipping .el-form-item:last-child { grid-column:1/-1 }
+.shipping textarea { min-height:110px!important }
+.shop>a+h1,.admin a+h1 { margin-top:12px }
+.orderhead { flex-direction:row-reverse; justify-content:flex-end; font-size:18px }
+.timeline { list-style:none; padding:0; display:flex; margin:26px 0 }
+.timeline li { flex:1; position:relative; text-align:center; color:var(--muted) }
+.timeline li::after { content:""; position:absolute; height:2px; background:#dfe6ef; right:50%; width:100%; top:8px }
+.timeline li:first-child::after { display:none }
+.timeline li::before { content:""; display:block; width:12px; height:12px; background:#c6d1e2; margin:0 auto 8px; border:3px solid white; border-radius:50%; position:relative; z-index:1 }
+.timeline .done { color:var(--blue); font-weight:600 }
+.timeline .done::before,.timeline .done::after { background:var(--blue) }
+.timeline .done::before { box-shadow:0 0 0 3px #dbeaff }
+.timeline time { display:block; font-size:13px; font-weight:400; color:var(--muted) }
+.address { padding:18px; border-radius:12px; background:#f4f7fb; overflow-wrap:anywhere }
+.tabs { display:flex; flex-wrap:wrap; gap:6px }
+.tabs button { border:none; background:white; color:var(--muted); font:inherit; padding:9px 16px; border-radius:20px; cursor:pointer }
+.tabs button[aria-pressed=true] { background:var(--blue); color:white }
+.admin { background:#f4f6fa }
+.sidebar { background:#fff; border-right:1px solid var(--rule); padding:22px 16px }
+.sidebar small { display:block; margin:10px 16px 16px; color:var(--muted); letter-spacing:2px }
+.sidebar a+small { margin-top:36px }
+.sidebar a { display:flex; gap:12px; align-items:center; color:#455771; padding:13px 16px; border-radius:12px }
+.sidebar a:is(.active,.router-link-active,:hover) { background:#eaf1ff; color:var(--blue); text-decoration:none; font-weight:600 }
+.admin main { max-width:1500px; margin-inline:auto }
+.admin .list { padding:22px }
+.admin .filters { gap:8px }
+.admin .filters .el-input:first-child { flex:1 1 145px }
+.batch > span:first-child { color:var(--muted); font-size:14px }
+.batch .el-button:first-of-type { margin-left:auto; order:1 }
+.el-table { --el-table-header-bg-color:#f5f7fb; --el-table-header-text-color:#4e607a; --el-table-border-color:var(--rule); --el-table-text-color:var(--ink) }
+.el-table .el-table__cell { padding:12px 0 }
+.product-name { flex-wrap:nowrap; font-weight:600 }
+.sale { display:inline-flex; align-items:center; gap:6px; font-size:13px; background:#eef1f6; padding:2px 10px; border-radius:18px }
+.sale.available { background:#e5f7f3 }
+.sale::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor }
+.el-dialog { border-radius:18px; padding:26px }
+.editor h3 { border-top:1px solid var(--rule); margin:22px 0 12px; padding-top:16px; color:var(--ink) }
+.editor h3:first-child { border:0; margin:0 0 12px; padding:0 }
+.upload { display:inline-block; border:1px dashed #9eb6db; padding:8px 14px; border-radius:8px; background:#f5f8ff }
+@media(max-width:1050px){
+  .split { grid-template-columns:1fr }
+  .summary { position:static }
+  .admin main { padding:16px }
+}
+@media(max-width:850px){
+  .sidebar { padding:8px }
+  .sidebar small { display:none }
+  .sidebar a { font-size:14px; padding:8px; gap:4px }
+  .gallery { margin-bottom:18px }
+  .detail { max-width:600px; margin:auto }
+}
+@media(max-width:600px){
+  .front { padding-top:20px }
+  .list,.admin .list,.el-dialog { padding:16px }
+  .shop h1,.admin h1,.purchase h1 { font-size:23px; margin-bottom:16px }
+  .collection .filters .el-select { flex:1 1 100px }
+  .collection .filters .el-input:first-child { flex-basis:52% }
+  .shipping .el-form { grid-template-columns:1fr }
+  .timeline time { font-size:11px; overflow-wrap:normal }
+  .timeline li { min-width:0; font-size:13px }
+  .mini { width:58px; height:58px }
+  .basket .trade-row { gap:10px }
+  .basket .grow { flex-basis:50% }
+  .quantity { gap:6px }
+  .quantity .el-input-number { width:106px }
+  .tabs button { font-size:14px; padding:7px 10px }
+  .admin main { padding:16px 8px }
+  .sidebar a { width:33%; justify-content:center }
+  .batch .el-button { padding-inline:8px }
+}

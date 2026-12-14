@@ -74,21 +74,27 @@ onMounted(load)
 <template>
 <section class="shop">
   <h1>确认订单</h1>
-  <div class="list">
-    <p v-if="notice" role="alert" class="error">{{notice}}</p>
+  <div class="split">
+    <p class="wide error" v-if="notice" role="alert">{{notice}}</p>
     <p v-if="!selection">结算信息无效，请重新选择商品。</p>
     <p v-else-if="error">{{error}} <ElButton @click="load">重新预览</ElButton></p>
     <template v-else-if="quote">
-      <OrderSummary :quote="quote"/>
-      <ElForm label-position="top" :disabled="busy||!!retry" @submit.prevent>
-        <ElFormItem v-for="(label,key) in labels" :key="key" required :label="label">
-          <ElInput v-model.trim="shipping[key]" :placeholder="'请输入'+label" :type="key==='address'?'textarea':'text'"/>
-        </ElFormItem>
-      </ElForm>
-      <ElButton type="primary" :loading="busy" @click="place">{{retry?'重试原请求':'提交订单'}}</ElButton>
+      <div class="list shipping">
+        <h2>收货信息</h2>
+        <ElForm size="large" label-position="top" :disabled="busy||!!retry" @submit.prevent>
+          <ElFormItem v-for="(label,key) in labels" :key="key" required :label="label">
+            <ElInput v-model.trim="shipping[key]" :placeholder="'请输入'+label" :type="key==='address'?'textarea':'text'"/>
+          </ElFormItem>
+        </ElForm>
+      </div>
+      <aside class="list summary">
+        <h2>订单明细</h2>
+        <OrderSummary :quote="quote"/>
+        <ElButton type="primary" :loading="busy" @click="place">{{retry?'重试原请求':'提交订单'}}</ElButton>
+      </aside>
     </template>
     <p v-else>正在重新核价…</p>
-    <p v-if="!busy&&!retry"><router-link :to="selection?.source==='CART'?'/cart':'/products'">返回选购</router-link></p>
+    <p class="wide" v-if="!busy&&!retry"><router-link :to="selection?.source==='CART'?'/cart':'/products'">返回选购</router-link></p>
   </div>
 </section>
 </template>

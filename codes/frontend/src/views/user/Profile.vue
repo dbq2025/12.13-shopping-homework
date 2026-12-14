@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ElButton, ElForm, ElFormItem, ElInput, ElMessage, type FormInstance } from 'element-plus'
+import ShopIcon from '../../components/ShopIcon.vue'
 import ProfileFields from '../../components/ProfileFields.vue'
 import { useAuth } from '../../stores/auth'
 import { saveProfile } from '../../api/user'
@@ -25,7 +26,7 @@ async function save() {
 </script>
 <template>
   <section class="panel">
-    <h1>个人资料</h1>
+    <h1><ShopIcon name="user"/>个人资料</h1>
     <el-form ref="form" :model="fields" size="large" label-position="top" @submit.prevent="save">
       <el-form-item label="邮箱"><el-input :model-value="auth.user?.email" disabled /></el-form-item>
       <ProfileFields v-model="fields" />
