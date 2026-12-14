@@ -3,10 +3,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElInput, ElSelect, ElOption, ElButton, ElMessage } from 'element-plus'
 import { categories, pricePattern, money, type Category } from '../api/product'
 import { messageOf } from '../utils/request'
-const props=defineProps<{admin?:boolean; initial?:string}>()
+const props=defineProps<{admin?:boolean; initial?:string; keyword?:string}>()
 const emit=defineEmits<{search:[params:Record<string,string>]}>()
 const options=ref<Category[]>([])
-const fields=reactive({keyword:'',categoryId:props.initial||'',minPrice:'',maxPrice:'',status:''})
+const fields=reactive({keyword:props.keyword||'',categoryId:props.initial||'',minPrice:'',maxPrice:'',status:''})
 async function load(){
   try { options.value=await categories() } catch(e){ ElMessage.error(messageOf(e)) }
 }

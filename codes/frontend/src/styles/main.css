@@ -1,8 +1,10 @@
 :root {
+  --ink: #17243b;
+  --blue: #245bd6;
   font: 15px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif;
   color: #13284d;
   background: #f3f7fe;
-  --el-color-primary: #205de2;
+  --el-color-primary: var(--blue);
   --el-color-primary-light-3: #4176ef;
   --el-border-radius-base: 8px;
   --el-text-color-regular: #334662;

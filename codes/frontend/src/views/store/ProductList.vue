@@ -9,9 +9,10 @@ import {useFavorites} from '../../stores/favorites'
 import ProductCard from '../../components/ProductCard.vue'
 import ProductFilter from '../../components/ProductFilter.vue'
 const props=defineProps<{favorites?:boolean}>()
+const keyword=String(useRoute().query.keyword||'').trim()
 const initial=String(useRoute().query.categoryId||'')
 const store=useFavorites(),data=ref<Page<Card>>(),error=ref(''),loading=ref(false)
-let filter:Record<string,string>=initial?{categoryId:initial}:{}
+let filter:Record<string,string>={...(initial?{categoryId:initial}:{}),...(keyword?{keyword}:{})}
 let seq=0
 async function load(page=1){
   const current=++seq
@@ -35,7 +36,7 @@ onMounted(()=>load())
 <template>
 <section class="shop">
 <h1>{{favorites?'我的收藏':'全部商品'}}</h1>
-<ProductFilter v-if="!favorites" :initial="initial" @search="filter=$event;load()"/>
+<ProductFilter v-if="!favorites" :initial="initial" :keyword="keyword" @search="filter=$event;load()"/>
 <p v-if="loading">正在加载…</p>
 <p v-else-if="error">{{error}} <ElButton @click="load()">重试</ElButton></p>
 <template v-else-if="data?.records.length">
