@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Campus Mall M2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "home",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/home"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(b.banners.length<=5 && b.products.length<=12).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(b.length>=4).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "products?size=1",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/products?size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(b.records.length===1 && b.size===1).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "products/24",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/products/24"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(b.skus.length>=1 && typeof b.minPrice===\"string\").to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "favorites",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/favorites"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(401));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(j.code===40102).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin/products",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/admin/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP\",()=>pm.response.to.have.status(401));",
+              "const j=pm.response.json(), b=j.data;",
+              "pm.test(\"contract\",()=>pm.expect(j.code===40102).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

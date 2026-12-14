@@ -12,6 +12,10 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: FrontLayout, children: [
+      { path: '', name:'Home', component:()=>import('../views/store/Home.vue') },
+      { path:'products', component:()=>import('../views/store/ProductList.vue') },
+      { path:'products/:id(\\d+)', component:()=>import('../views/store/ProductDetail.vue') },
+      { path:'favorites', meta:{ buyer:true }, component:()=>import('../views/user/Favorites.vue') },
       { path: 'login', name: 'Login', component: authPage },
       { path: 'register', name: 'Register', component: authPage },
       { path: 'admin/login', name: 'AdminLogin', component: authPage },
@@ -21,6 +25,8 @@ const router = createRouter({
     ] },
     { path: '/admin', component: () => import('../layouts/AdminLayout.vue'),
       redirect: '/admin/users', meta: { admin: true }, children: [
+        { path:'categories', component:()=>import('../views/admin/CategoryAdmin.vue') },
+        { path:'products', component:()=>import('../views/admin/ProductAdmin.vue') },
         { path: 'users', name: 'UserAdmin', component: () => import('../views/admin/UserAdmin.vue') },
       ] },
   ],
@@ -46,8 +52,10 @@ router.beforeEach(async to => {
       if (previous && !user) void router.replace(previous.role === 'ADMIN' ? '/admin/login' : '/login')
     })
   }
-  if (to.path === '/' || (auth.user && ['Login', 'Register', 'AdminLogin'].includes(String(to.name)))) {
-    return !auth.user ? loginPage : auth.user.role === 'ADMIN' ? '/admin/users' : '/profile'
+  if (to.meta.buyer && !auth.user) return {path:'/login',query:{redirect:to.fullPath}}
+  if (to.meta.buyer && auth.user?.role !== 'USER') return '/403'
+  if (auth.user && ['Login', 'Register', 'AdminLogin'].includes(String(to.name))) {
+    return auth.user.role === 'ADMIN' ? '/admin/users' : '/profile'
   }
   if ((to.meta.login || to.meta.admin) && !auth.user) return loginPage
   if (to.meta.admin && auth.user?.role !== 'ADMIN') return '/403'

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.product.SkuMapper">
+  <select id="list" resultType="com.campus.mall.product.Catalog$Sku">
+    SELECT CAST(id AS CHAR) id,color,model,CAST(price AS CHAR) price,stock FROM product_sku
+    WHERE product_id=#{id} <if test="!all">AND active=1</if> ORDER BY product_sku.id
+  </select>
+  <update id="disable">UPDATE product_sku SET active=0 WHERE product_id=#{id}</update>
+  <insert id="save">
+    INSERT INTO product_sku(product_id,color,model,price,stock)
+    VALUES(#{id},#{sku.color},#{sku.model},#{price},#{sku.stock})
+    ON DUPLICATE KEY UPDATE active=1,price=#{price},stock=#{sku.stock}
+  </insert>
+</mapper>

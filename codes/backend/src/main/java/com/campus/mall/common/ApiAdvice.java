@@ -21,6 +21,12 @@ public class ApiAdvice {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handle(Exception e) {
+        if (e instanceof org.springframework.web.multipart.MultipartException) {
+            return error(new ApiException(41301, "图片超限或上传解析失败"));
+        }
+        if (e instanceof org.springframework.dao.DataIntegrityViolationException) {
+            return error(new ApiException(40901, "数据重复或被引用"));
+        }
         if (e instanceof NoResourceFoundException) {
             return error(new ApiException(40401, "资源不存在"));
         }

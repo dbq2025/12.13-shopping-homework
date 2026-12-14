@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.category.CategoryMapper">
+  <sql id="base">SELECT CAST(id AS CHAR) id,name,sort FROM product_category</sql>
+  <select id="page" resultType="com.campus.mall.category.CategoryMapper$Category"><include refid="base"/> WHERE LOCATE(#{keyword},name)>0 ORDER BY sort,product_category.id</select>
+  <select id="all" resultType="com.campus.mall.category.CategoryMapper$Category"><include refid="base"/> ORDER BY sort,product_category.id</select>
+  <select id="get" resultType="com.campus.mall.category.CategoryMapper$Category"><include refid="base"/> WHERE id=#{id}</select>
+  <select id="named" resultType="com.campus.mall.category.CategoryMapper$Category"><include refid="base"/> WHERE name=#{name}</select>
+  <insert id="insert">INSERT INTO product_category(name,sort) VALUES(#{name},#{sort})</insert>
+  <update id="update">UPDATE product_category SET name=#{name},sort=#{sort} WHERE id=#{id}</update>
+  <delete id="delete">DELETE FROM product_category WHERE id=#{id}</delete>
+</mapper>

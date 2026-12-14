@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.user.UserMapper">
+  <sql id="user">
+    SELECT CAST(u.id AS CHAR) AS id,u.email,u.role,u.status,p.nickname,p.phone
+    FROM sys_user u JOIN user_profile p ON p.user_id=u.id
+  </sql>
+  <select id="findUser" resultType="com.campus.mall.user.User"><include refid="user"/> WHERE u.id=#{id}</select>
+  <select id="lockUser" resultType="com.campus.mall.user.User"><include refid="user"/> WHERE u.id=#{id} FOR UPDATE</select>
+  <select id="hasAdmin" resultType="boolean">SELECT EXISTS(SELECT 1 FROM sys_user WHERE role='ADMIN')</select>
+  <select id="listUsers" resultType="com.campus.mall.user.User">
+    <include refid="user"/> WHERE u.role='USER'
+    <if test="keyword != ''">AND (LOCATE(LOWER(#{keyword}),u.email)>0 OR LOCATE(#{keyword},p.nickname)>0)</if>
+    <if test="status != null">AND u.status=#{status}</if>
+    ORDER BY u.id DESC
+  </select>
+  <update id="updateProfile">UPDATE user_profile SET nickname=#{nickname},phone=#{phone} WHERE user_id=#{id}</update>
+  <update id="updateStatus">UPDATE sys_user SET status=#{status} WHERE id=#{id}</update>
+  <select id="findAccount" resultType="com.campus.mall.user.Account">
+    SELECT id,email,password_hash,role,status FROM sys_user WHERE email=#{email}
+  </select>
+  <insert id="addProfile">INSERT INTO user_profile(user_id,nickname) VALUES(#{userId},#{nickname})</insert>
+</mapper>

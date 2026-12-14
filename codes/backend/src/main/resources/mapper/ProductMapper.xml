@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.product.ProductMapper">
+  <!-- 每件商品只产生一行，分页与价格过滤共用有效规格最低价。 -->
+  <sql id="cards">
+    SELECT CAST(p.id AS CHAR) id,p.name,CAST(p.category_id AS CHAR) categoryId,
+           c.name categoryName,p.cover,CAST(s.low AS CHAR) minPrice,p.status,p.recommended
+    FROM product p JOIN product_category c ON c.id=p.category_id
+    JOIN (SELECT product_id,MIN(price) low FROM product_sku WHERE active=1 GROUP BY product_id) s
+      ON s.product_id=p.id
+  </sql>
+  <select id="page" resultType="com.campus.mall.product.Catalog$Card">
+    <include refid="cards"/> WHERE p.deleted=0
+    <if test="keyword!=null">AND LOCATE(#{keyword},p.name)>0</if>
+    <if test="category!=null">AND p.category_id=#{category}</if>
+    <if test="low!=null">AND s.low>=#{low}</if>
+    <if test="high!=null">AND s.low&lt;=#{high}</if>
+    <if test="status!=null">AND p.status=#{status}</if>
+    ORDER BY p.id DESC
+  </select>
+  <select id="latest" resultType="com.campus.mall.product.Catalog$Card">
+    <include refid="cards"/> WHERE p.deleted=0 AND p.status='ON_SALE'
+    <choose>
+      <when test="banners">AND p.recommended=1 ORDER BY p.id DESC LIMIT 5</when>
+      <otherwise>ORDER BY p.id DESC LIMIT 12</otherwise>
+    </choose>
+  </select>
+  <select id="card" resultType="com.campus.mall.product.Catalog$Card">
+    <include refid="cards"/> WHERE p.id=#{id} AND p.deleted=0
+  </select>
+  <select id="extra" resultType="com.campus.mall.product.Catalog$Extra">
+    SELECT description,images FROM product WHERE id=#{id}
+  </select>
+  <select id="lock" resultType="long">SELECT id FROM product WHERE id=#{id} AND deleted=0 FOR UPDATE</select>
+  <sql id="fields">
+    category_id=#{input.categoryId},name=#{input.name},description=#{input.description},
+    cover=#{input.cover},images=#{images},recommended=#{input.recommended},status=#{input.status}
+  </sql>
+  <insert id="insert">INSERT INTO product SET <include refid="fields"/></insert>
+  <select id="lastId" resultType="long">SELECT LAST_INSERT_ID()</select>
+  <update id="update">UPDATE product SET <include refid="fields"/> WHERE id=#{id}</update>
+  <update id="status">
+    UPDATE product SET status=#{status} WHERE status!=#{status} AND deleted=0 AND id IN
+    <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+  </update>
+  <update id="delete">UPDATE product SET deleted=1,status='OFF_SALE' WHERE id=#{id}</update>
+</mapper>

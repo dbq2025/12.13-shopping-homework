@@ -42,7 +42,9 @@ async function submit() {
       await router.replace('/login')
     } else {
       auth.start(await login(body, admin))
-      await router.replace(admin ? '/admin/users' : '/profile')
+      const next=route.query.redirect
+      const local=typeof next==='string' && /^\/(?!\/)/.test(next) && !/[\\\x00-\x1f]/.test(next)
+      await router.replace(admin ? '/admin/users' : local ? next : '/profile')
     }
   } catch (e) {
     error.value = e instanceof ApiError && e.status === 409 ? '邮箱已注册，请直接登录' : messageOf(e)

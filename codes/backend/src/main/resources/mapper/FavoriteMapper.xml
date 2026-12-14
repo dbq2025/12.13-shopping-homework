@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.favorite.FavoriteMapper">
+  <select id="list" resultType="com.campus.mall.product.Catalog$Card">
+    <include refid="com.campus.mall.product.ProductMapper.cards"/>
+    JOIN favorite f ON f.product_id=p.id WHERE f.user_id=#{user} ORDER BY f.id DESC
+  </select>
+  <select id="has" resultType="boolean">
+    SELECT EXISTS(SELECT 1 FROM favorite WHERE user_id=#{user} AND product_id=#{id})
+  </select>
+  <insert id="add">
+    INSERT INTO favorite(user_id,product_id) VALUES(#{user},#{id}) ON DUPLICATE KEY UPDATE id=id
+  </insert>
+  <delete id="remove">DELETE FROM favorite WHERE user_id=#{user} AND product_id=#{id}</delete>
+</mapper>

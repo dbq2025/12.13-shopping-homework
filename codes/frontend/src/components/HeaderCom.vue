@@ -23,12 +23,15 @@ async function signOut() {
         <path d="M23 18l-7 7h4l-2 5 7-8h-4z" fill="white"/>
       </svg>校园数码商城
     </router-link>
-    <nav v-if="auth.user">
+    <nav>
+      <router-link to="/products">全部商品</router-link>
+      <router-link v-if="auth.user?.role==='USER'" to="/favorites">我的收藏</router-link>
+      <template v-if="auth.user">
       <router-link v-if="auth.user.role === 'ADMIN'" to="/admin/users">用户管理</router-link>
       <router-link to="/profile">个人资料</router-link>
       <el-button text :loading="busy" @click="signOut">退出登录</el-button>
-    </nav>
+    </template>
     <router-link v-else-if="$route.name === 'AdminLogin'" to="/login">用户登录</router-link>
-    <router-link v-else to="/admin/login">管理员登录</router-link>
+    <template v-else><router-link to="/login">登录</router-link><router-link to="/admin/login">管理员登录</router-link></template></nav>
   </header>
 </template>

@@ -12,3 +12,5 @@
 采用前核实目标版本的 LICENSE、NOTICE、文件头和第三方素材权限。若迁移成本过高，记录为设计参考即可。不得引入上游密钥、演示账号数据或来源不明的图片。
 
 实际引入时由对应端在验证记录列出仓库、提交 SHA、上游文件、落地模块、修改及验证结果，随代码保留适用许可、版权、变更及 NOTICE 声明。后端汇总更新本表。
+
+M2 后端通过 Maven 使用 [TwelveMonkeys ImageIO](https://github.com/haraldk/TwelveMonkeys/releases/tag/twelvemonkeys-3.15.0) 的 com.twelvemonkeys.imageio:imageio-webp:3.15.0（父 POM 标注 The BSD License）。ImageStorage 经 ImageIO 解码验证 WebP，未复制或修改上游源码。演示 PNG 为 Java2D 本地绘制。
