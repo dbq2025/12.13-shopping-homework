@@ -18,10 +18,10 @@ onMounted(load)
 <template v-else-if="data">
 <nav class="groups"><router-link to="/products">全部商品</router-link><router-link v-for="c in groups" :key="c.id" :to="{path:'/products',query:{categoryId:c.id}}">{{c.name}}</router-link></nav>
 <ElCarousel v-if="data.banners.length" height="clamp(225px,27vw,340px)" :interval="5500">
-<ElCarouselItem v-for="b in data.banners" :key="b.id">
+<ElCarouselItem v-for="(b,index) in data.banners" :key="b.id">
 <router-link class="banner" :to="'/products/'+b.id">
 <div><small>校园精选　/　{{b.categoryName}}</small><h2>{{b.name}}</h2><strong>¥ {{b.minPrice}} 起　→</strong></div>
-<img :src="b.cover" alt=""/>
+<img :src="b.cover" :fetchpriority="index===0?'high':'low'" alt=""/>
 </router-link>
 </ElCarouselItem></ElCarousel>
 <h1>最新上架</h1>

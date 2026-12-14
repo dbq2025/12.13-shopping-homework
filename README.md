@@ -1,6 +1,6 @@
 # 校园数码商城
 
-一套单商户数码商城，覆盖购物前台与管理后台。M1 已提供认证、本人资料和普通用户管理的 9 个接口。共同验收进度见[里程碑](docs/MILESTONES.md)、[后端记录](tests/backend/M1.md)和[前端记录](tests/frontend/M1.md)。
+一套单商户数码商城，覆盖购物前台与管理后台。M1–M3 已提供认证、用户、商品、收藏、购物车、订单和统计共 48 个接口及公开图片。共同验收进度见[里程碑](docs/MILESTONES.md)、[后端记录](tests/backend/M4.md)和[前端记录](tests/frontend/M4.md)。
 
 ## 开发入口
 
@@ -13,10 +13,10 @@
 实测 JDK 17.0.19、Maven 3.9.4、Docker Engine 28.5.1、Compose 2.40.3。前端需要 Node.js 和 npm。先核对缓存与 Docker 存储，已有服务运行时无需重复启动。
 
 1. 仅当根目录缺少 `.env` 时，从 `.env.example` 复制并填入独立随机值。建议各空值分别使用 32 随机字节转 64 位十六进制，不加引号。禁止提交真实凭据。Java 从 codes/backend 启动时直接加载根目录配置。
-2. 后端在根目录确认项目名与端口没有被其他项目占用，运行 `docker compose -p campus-mall up -d --wait`，用 `docker compose -p campus-mall ps` 检查 MySQL 和 Redis 就绪。仅绑定回环地址的 13306、16379，数据在项目 docker-data/mysql、docker-data/redis。首次空目录依次执行 schema、seed、002-products、002-products-seed 四份 SQL。已有 M1 数据目录见下方升级步骤。
+2. 后端在根目录确认项目名与端口没有被其他项目占用，运行 `docker compose -p campus-mall up -d --wait`，用 `docker compose -p campus-mall ps` 检查 MySQL 和 Redis 就绪。仅绑定回环地址的 13306、16379，数据在项目 docker-data/mysql、docker-data/redis。首次空目录依次执行 schema、seed、002-products、002-products-seed、003-trading、003-trading-seed 六份 SQL。已有 M1 数据目录见下方升级步骤。
 3. 按下方 PowerShell 命令构建并启动后端。访问 http://127.0.0.1:8080/api/auth/captcha 检查 JSON 与 PNG。普通用户自行注册。首次无管理员时按 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 创建，已有管理员不会随配置变动重置。禁用示例用户仅供筛选。
 4. 在 codes/frontend 运行 `npm ci` 和 `npm run dev`，访问 http://localhost:5173/ 或 http://localhost:5173/admin/login 。开发代理转发 /api 和 /uploads 到后端。
-5. 联调结束后各端只停止自己的应用，后端在根目录执行 `docker compose -p campus-mall stop` 保留数据。
+5. 联调结束后各端只停止自己的应用，后端在根目录执行 `docker compose -p campus-mall stop mysql redis` 保留数据。
 
 ### 后端构建与运行
 
@@ -31,7 +31,7 @@ mvn package
 if ($LASTEXITCODE -eq 0) { java -jar target/mall-1.0.0.jar }
 ```
 
-仅测试用 `mvn test`。首次下载依赖需配置可用的 HTTPS Maven 仓库。本机实际命令和 Postman 集合说明见[后端交接](tests/backend/M1.md)。M4 复核空库安装、保留数据重启、构建和测试命令。
+仅测试用 `mvn test`。首次下载依赖需配置可用的 HTTPS Maven 仓库。本机实际命令和 Postman 集合说明见[后端交接](tests/backend/M1.md)。M4 已验证隔离空库安装和原库保留数据重启。
 
 ### M2 商品与收藏
 
@@ -57,4 +57,29 @@ docker compose -p campus-mall exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mys
 docker compose -p campus-mall exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ucampus campus_mall < /docker-entrypoint-initdb.d/06-trading-seed.sql'
 ```
 
-05 创建购物车、订单和明细表。06 为普通示例用户添加 2025、2026 年已完成的脱敏订单，不扣原有库存，并添加「并发测试耳机」单库存规格。并发验证后取消待付款测试单即可恢复库存。全新数据目录由 MySQL 按挂载编号初始化，该路径待 M4 验证。
+05 创建购物车、订单和明细表。06 为普通示例用户添加 2025、2026 年已完成的脱敏订单，不扣原有库存，并添加「并发测试耳机」单库存规格。并发验证后取消待付款测试单即可恢复库存。全新数据目录由 MySQL 按挂载编号初始化，M4 已实测通过。
+
+### M4 隔离验收复现
+
+测试会新增账号、图片及订单，性能脚本另加 1000 件商品。仅在隔离环境执行。确认项目 tmp 在 D 盘，先按上文设置 TEMP、TMP、JAVA_TOOL_OPTIONS，以下在独立 PowerShell 窗口从仓库根目录运行。首次空目录执行六份 SQL，已存在 docker-data/m4 时复用数据。不要删除数据目录来重测。
+
+```powershell
+docker compose -p campus-mall -f compose.yaml -f tests/backend/compose.m4.yaml up -d --no-deps --pull never --wait mysql-m4 redis-m4
+if ($LASTEXITCODE) { throw "隔离服务启动失败" }
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://127.0.0.1:23306/campus_mall?connectionTimeZone=Asia/Shanghai&allowPublicKeyRetrieval=true&sslMode=DISABLED'
+$env:SPRING_DATA_REDIS_PORT = '26379'
+$env:SERVER_PORT = '18080'
+$env:SPRING_CONFIG_ADDITIONAL_LOCATION = "file:$($PWD.Path.Replace('\','/'))/.env[.properties]"
+mvn -o -B -ntp -f codes/backend/pom.xml package
+if ($LASTEXITCODE) { throw "构建失败" }
+$jar = (Resolve-Path codes/backend/target/mall-1.0.0.jar).Path
+New-Item -ItemType Directory -Force tmp/m4/codes/backend | Out-Null
+Set-Location tmp/m4/codes/backend
+java -jar $jar
+```
+
+本机已有 Maven 离线缓存。启动后从另一个根目录窗口核对 18080 和隔离库连接。Python 3.13、Node 24、Newman 6.2.1，NODE_PATH 指向本机 tmp/postman/node_modules。执行 python -B tests/backend/m4.py 和 python -B tests/backend/m4_perf.py，详见[测试条件与结果](tests/backend/M4.md)。仅在隔离 Java 窗口 Ctrl+C 后关闭该窗口，根目录执行以下命令保留数据。Compose 2.40.3 的 stop 不支持 --no-deps。
+
+```powershell
+docker compose -p campus-mall -f compose.yaml -f tests/backend/compose.m4.yaml stop mysql-m4 redis-m4
+```

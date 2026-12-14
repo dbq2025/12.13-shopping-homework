@@ -14,3 +14,5 @@
 实际引入时由对应端在验证记录列出仓库、提交 SHA、上游文件、落地模块、修改及验证结果，随代码保留适用许可、版权、变更及 NOTICE 声明。后端汇总更新本表。
 
 M2 后端通过 Maven 使用 [TwelveMonkeys ImageIO](https://github.com/haraldk/TwelveMonkeys/releases/tag/twelvemonkeys-3.15.0) 的 com.twelvemonkeys.imageio:imageio-webp:3.15.0（父 POM 标注 The BSD License）。ImageStorage 经 ImageIO 解码验证 WebP，未复制或修改上游源码。演示 PNG 为 Java2D 本地绘制。
+
+M4 未新增应用依赖，也未复制第三方源码。回归使用 [Postman Newman](https://github.com/postmanlabs/newman) 6.2.1（Apache-2.0），通过 Node 模块运行项目自编集合，未修改上游。后端截图使用本机已有 playwright-core 1.66.0（Apache-2.0）读取启动日志摘录和公开接口。前端依赖、版本及引用见[前端记录](../tests/frontend/M4.md)。

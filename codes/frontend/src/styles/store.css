@@ -24,6 +24,7 @@
 .sidebar a { background:transparent; margin-bottom:6px }
 .sidebar a.router-link-active { background:#205de2 }
 @media(max-width:850px){
+.shop .el-carousel__indicators--horizontal { display:flex }
 .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 .goods { padding:10px }
 .detail { display:block }
