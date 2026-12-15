@@ -19,6 +19,8 @@ M4 未新增应用依赖，也未复制第三方源码。回归使用 [Postman N
 
 ## E1 · 设计调研
 
+E1.3 复用项目锁定的 Vue、Pinia、Element Plus、Axios 和现有 Playwright Core 验证环境。抽屉、卡片和会话逻辑由本项目实现，未引入外部组件源码或新依赖。2026-12-15 已实际验证下列硅基流动协议，详见 [E1.3 记录](../tests/E1/E1.3.md)。
+
 2026-12-15 核对以下 main 分支文档与许可，版本标记是 README 文件的 Git blob SHA。E1.1 和 E1.2 没有引入 SDK、复制源码或素材，仅参考以下概念。
 
 - [Spring AI](https://github.com/spring-projects/spring-ai#features) · [Apache-2.0](https://github.com/spring-projects/spring-ai/blob/main/LICENSE.txt) · README `62f45035ca77de838861284d342e408334dbb6a3`。参考结构化输出到 Java 类型的思路。当前只有单次意图调用，暂不增加框架适配成本。

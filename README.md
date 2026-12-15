@@ -6,7 +6,9 @@
 
 [开发与学习计划](docs/E1-AI-ASSISTANT.md) · [任务单](docs/tickets/E1-ai-assistant.md) · [接口](docs/API.md#e1) · [E1.1 实测记录](tests/E1/E1.1.md)
 
-E1.2 提供公开导购后端。默认使用离线规则，本地 MySQL 与 Redis 仍需运行。网页入口和真实模型评估留给 E1.3。当前验证范围见 [E1.2 记录](tests/E1/E1.2.md)。
+前后端都需运行包含 E1.3 的版本。按下方常规启动流程进入首页、商品列表或详情，打开右下角「AI 导购」。游客与登录用户都可使用。默认使用离线规则，本地 MySQL 与 Redis 仍需运行。见 [E1.2 协议测试](tests/E1/E1.2.md) 与 [E1.3 联调记录](tests/E1/E1.3.md)。
+
+离线演示可依次输入「200 元以内的耳机」「黑色的呢？」「第二款多少钱？」。若有两件匹配商品，点第二张黑色卡片进入详情，再问「这款还有白色吗？」。卡片标价对应匹配规格，成交以结算报价为准。Enter 发送，Shift+Enter 换行，Esc 关闭。最近十轮保存在内存，刷新、清空或切换身份会清除。
 
 | 根目录 .env 配置项 | 默认值 | 用途 |
 |---|---|---|
@@ -19,10 +21,10 @@ E1.2 提供公开导购后端。默认使用离线规则，本地 MySQL 与 Redi
 
 启用后会向服务商发送本轮问题、分类和精简条件，请勿输入隐私信息。模型只解析意图，每轮最多一次、并发最多两次。LOCAL 表示本地解析，MODEL 表示实际采用模型解析结果，两者都以数据库为准。限流存储故障时禁外发并在内存限流。付费验收仅在 E1.3 使用单独计数工具，日常启动请保持关闭。
 
-本轮 E1.1 服务在 18080。复建步骤见实测记录。若使用下方常规启动流程运行包含 E1 的新包，可改为 8080。Windows 上请勿在运行中的 JAR 所在目录直接重新 package，应使用独立构建目录。用 PowerShell 复现连续追问：
+下例使用常规后端端口，隔离环境请替换为实际端口。Windows 上请勿在运行中的 JAR 所在目录直接重新 package，应使用独立构建目录。请在对应 codes/backend 目录启动 Java，图片目录相对其工作目录解析。
 
 ```powershell
-$uri = 'http://127.0.0.1:18080/api/assistant/chat'
+$uri = 'http://127.0.0.1:8080/api/assistant/chat'
 function Invoke-MallGuide([string]$Question, $Context, $Item) {
     $body = @{ message = $Question }
     if ($Context) { $body.context = $Context }

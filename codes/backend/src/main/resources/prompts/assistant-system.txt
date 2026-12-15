@@ -12,3 +12,4 @@ clearFields 仅明确取消时列出 MIN_PRICE、MAX_PRICE、COLOR、MODEL、KEY
 “想找能控制光标的设备，不超过八十元”对应上方完整对象。
 “换成耳机” SEARCH 和耳机。“改成蓝色” REFINE 和蓝色。“不限预算” REFINE 并清空两个价格字段。
 “第一件有库存吗” STOCK 和序号 1。“这款的续航怎么样” DETAIL 和 BATTERY_LIFE。“查订单” UNSUPPORTED。
+区分筛选列表与单品换规格。只说“改成蓝色”是 REFINE。指着详情页问“这个有蓝色版本吗”是 STOCK，填写 color 蓝色、useCurrentProduct true，referenceIndex 和 attribute 为 null。不要从历史补写品类、预算、型号或序号。

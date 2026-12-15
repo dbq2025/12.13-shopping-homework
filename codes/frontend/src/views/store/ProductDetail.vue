@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,watch} from 'vue'
+import {computed,ref,onMounted,onUnmounted,watch} from 'vue'
+import {useAssistant} from '../../stores/assistant'
 import {useRoute,useRouter} from 'vue-router'
 import {ElButton,ElMessage,ElInputNumber} from 'element-plus'
 import {product,type Detail,type Sku} from '../../api/product'
@@ -15,6 +16,24 @@ import {illustration} from '../../utils/showcase'
 import {addItem} from '../../api/cart'
 
 const quantity=ref(1)
+const assistant=useAssistant()
+watch(sku, selected=>{
+  assistant.current=selected?.id ? {productId:id,skuId:selected.id} : undefined
+  // 手动换规格后同步导购链接，保证再次点击原卡片也会触发定位。
+  if(selected?.id && route.params.id===id && route.query.skuId!==undefined && route.query.skuId!==selected.id){
+    void router.replace({query:{...route.query,skuId:selected.id}})
+  }
+})
+onUnmounted(()=>{assistant.current=undefined})
+function selectRequestedSku(){
+  if(!data.value || route.params.id!==id) return
+  const rows=data.value.skus
+  const requested=route.query.skuId
+  const match=rows.find(s=>s.id===requested && s.stock>0)
+  if(requested!==undefined && !match) ElMessage.warning('所选规格已失效或缺货，已显示默认规格')
+  sku.value=match||rows.find(s=>s.stock>0)||rows[0]
+}
+watch(()=>route.query.skuId,selectRequestedSku)
 const colors=computed(()=>{
   if(!data.value||!illustration(data.value.cover)) return []
   return [...new Set(data.value.skus.map(s=>s.color))].filter(color=>/黑|白/.test(color))
@@ -48,7 +67,7 @@ async function load(){
   try{
     const result=await product(id)
     data.value=result
-    sku.value=result.skus.find(s=>s.stock>0)||result.skus[0]
+    selectRequestedSku()
     image.value=result.cover
     if(auth.user?.role==='USER') await favorite(true)
   }catch(e){error.value=messageOf(e)}

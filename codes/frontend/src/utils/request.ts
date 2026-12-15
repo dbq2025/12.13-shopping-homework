@@ -9,6 +9,10 @@ export const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : '暂时无法连接服务，请稍后重试'
 
 http.interceptors.request.use(config => {
+  if (config.url === '/assistant/chat') {
+    config.timeout = 15000
+    return config
+  }
   const token = useAuth().token
   if (token && (!config.url?.includes('/auth/') || config.url === '/auth/logout')) {
     config.headers.Authorization = 'Bearer ' + token

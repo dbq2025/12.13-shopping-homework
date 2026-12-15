@@ -103,6 +103,8 @@ CartItem = id:ID、productId:ID、skuId:ID、name:s、cover:s、color:s、model:
 
 独立公开 **POST /api/assistant/chat**，无需 JWT，不读取登录身份。请求 JSON，一次返回完整 Result。原有 48 个业务接口不变。
 
+E1.3 网页仅此请求不附加登录令牌，等待上限 15 秒，不自动重试。失败不写入上下文，手动重试复用当轮问题、上下文和详情选择。点击卡片后按详情接口返回的 SKU 列表核对归属与库存，非法或失效规格提示并回退。详情页手动换规格同步已有 skuId 查询参数。价格和库存以实时查询为准。
+
 - E1.2 的 MODEL 表示模型意图已通过校验并参与本轮处理。LOCAL 表示使用本地规则，包括关闭外发、缺配置、Redis 故障、并发满、上游错误、超时或模型结果无效。两种模式都由后端查库、生成回答，均可能返回澄清。上游 429 降级后仍为 HTTP 200，本站限流才返回 42901。上游正文与错误细节不下发。
 
 - 请求 `message:s、context?:Context、currentProductId?:ID、currentSkuId?:ID`。消息 strip 后 1–300 个 Java 字符。当前 SKU 必须同时给出当前商品。首次发送 `{"message":"200 元以内的耳机"}`，后续将上一轮 data.context 原样回传。详情页同时传入页面实时选择的商品和 SKU。
