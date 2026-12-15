@@ -1,4 +1,4 @@
-# E1 校园数码商城 AI 导购助手开发计划 v2
+# E1 校园数码商城 AI 导购助手开发计划 v3
 
 自选扩展，独立于课程 M1–M4。执行状态见[任务单](tickets/E1-ai-assistant.md)，完整字段及上下文合并矩阵见[共享契约 E1](API.md#e1)。以下描述目标，实测结论只看 tests/E1 下的分阶段记录。
 
@@ -32,7 +32,14 @@ flowchart LR
 
 ## E1.2 模型适配与可靠性
 
-借鉴 Spring AI 结构化输出和 OpenAI Java 请求约束，详见 [REFERENCES](REFERENCES.md)。用 JDK HttpClient 和 Jackson 接入 Chat Completions 兼容服务。平台待选，基础地址追加 /chat/completions。外部只允许 HTTPS，HTTP 仅限 localhost 或 127.0.0.1 本地测试，模拟只用占位凭据。拒绝用户信息、查询串、片段及重定向，客户端不能指定上游。模型调用期间不持有数据库事务。
+2026-12-15 已确认。按下列顺序交付，完成后暂停讲解，另行授权才提交。E1.3 单独计划、审核。
+
+1. 先补回归测试再修规则。分类不能定位单品，明确名称或带量词序号优先于页面、focus、唯一推荐。分清找现货与查指定商品库存、属性搜索与单品 DETAIL。未识别预算须澄清，明确取消预算除外。Redis 故障本轮禁外发。
+2. 适配硅基流动 deepseek-ai/DeepSeek-V4.1-Flash。非流式 JSON Object，优先关闭思考，实际兼容性待 E1.3 冒烟。提示词独立维护，示例避开六题原文。模型只提本轮变化，Java 保留名称提取权。
+3. 结构校验拒绝重复、额外、缺字段、非法类型及枚举。语义校验交叉检查预算、分类、规格、序号和清空指令。两路共享上下文合并和数据库核验。属性搜索先核对描述，否定、歧义、无资料不推荐，未明确证实不能宣称支持。公开字段不变。
+4. 模拟 HTTP 与真实隔离 MySQL、Redis 验收 T01–T12，记录协议、追问、属性、异常、超时、并发、禁外发和商城回归。E1.2 不使用真实密钥，不计真实调用。测试与运行包隔离。
+
+借鉴 Spring AI 结构化输出和 OpenAI Java 请求约束，详见 [REFERENCES](REFERENCES.md)。用 JDK HttpClient 和 Jackson 接入 Chat Completions 兼容服务。基础地址追加 /chat/completions。外部只允许 HTTPS，HTTP 仅限 localhost 或 127.0.0.1 本地测试，模拟只用占位凭据。拒绝用户信息、查询串、片段及重定向，客户端不能指定上游。模型调用期间不持有数据库事务。
 
 - .env 本地配置 AI_ENABLED=false、AI_BASE_URL/AI_MODEL/AI_API_KEY 默认为空、AI_TIMEOUT_MS=8000、AI_RATE_LIMIT_PER_MINUTE=20，application.yml 全部有默认值。密钥只用于后端鉴权。连接 2 秒，总计 8 秒，最多同时 2 个请求，每轮最多 1 次，不自动重试，不流式，温度 0.1（按平台支持）、输出上限 256 tokens。
 - 系统提示词限定分类、意图、输出字段，给出中文预算、换品类、追问、指代及无关问题示例。仅发送当前问题、分类选项、必要条件、候选数量和详情页标志。不发送用户资料、订单、商品明细、JWT 或历史原文。响应和日志禁止暴露凭据、上下游正文或聊天原文。

@@ -101,7 +101,9 @@ CartItem = id:ID、productId:ID、skuId:ID、name:s、cover:s、color:s、model:
 <a id="e1"></a>
 ## E1 · AI 导购助手
 
-独立公开 **POST /api/assistant/chat**，无需 JWT，不读取登录身份。请求 JSON，一次返回完整 Result。E1.1 只实现 LOCAL，MODEL 为 E1.2 接入后保留的模式。原有 48 个业务接口不变。
+独立公开 **POST /api/assistant/chat**，无需 JWT，不读取登录身份。请求 JSON，一次返回完整 Result。原有 48 个业务接口不变。
+
+- E1.2 的 MODEL 表示模型意图已通过校验并参与本轮处理。LOCAL 表示使用本地规则，包括关闭外发、缺配置、Redis 故障、并发满、上游错误、超时或模型结果无效。两种模式都由后端查库、生成回答，均可能返回澄清。上游 429 降级后仍为 HTTP 200，本站限流才返回 42901。上游正文与错误细节不下发。
 
 - 请求 `message:s、context?:Context、currentProductId?:ID、currentSkuId?:ID`。消息 strip 后 1–300 个 Java 字符。当前 SKU 必须同时给出当前商品。首次发送 `{"message":"200 元以内的耳机"}`，后续将上一轮 data.context 原样回传。详情页同时传入页面实时选择的商品和 SKU。
 - 响应 data 为 `answer:s、mode:LOCAL/MODEL、intent:Intent、products:AssistantProduct[]、context:Context`。answer 为纯文本。商品卡片含 `id:ID、name:s、categoryId:ID、categoryName:s、cover:s、skuId:ID、color:s、model:s、price:money、stock:i`。价格属于匹配 SKU，不是 M2 Card.minPrice。详情链接由前端构造 `/products/{id}?skuId={skuId}`。
@@ -122,6 +124,8 @@ CartItem = id:ID、productId:ID、skuId:ID、name:s、cover:s、color:s、model:
 2. 咨询目标按本轮明示名称或序号 → 当前详情商品 → focus → 唯一推荐定位，冲突或不唯一时澄清。重新校验在售、未删除、启用规格和归属。切换商品不继承前一商品 SKU。明确新规格时在目标商品内重新匹配，不继承冲突的颜色或型号。否则按指代卡片、当前页面或 focus 使用对应规格，只有商品 ID 时取最低价有货规格。允许说明缺货，不发缺货卡片。
 3. 例子：先问“200 元以内的耳机”，再问“黑色的呢”生成新列表。问“第二款多少钱”读取 references[1]，单卡回答不重排列表。打开详情问“这款还有白色吗”以页面商品查询白色，并保留原列表及黑色筛选。问“支持主动降噪吗”仅引用匹配描述，资料不足明确无法确认。
 4. keyword 仅由后端从原文中的引号或书名号商品名、S 系列编号或在售完整名称提取，追问可继承。只匹配 product.name，参数绑定 LOCATE，不解释 % 和 _，编号额外要求完整边界。分类、价格和规格在同一有货 SKU 上过滤，每个商品取最低价，同价按 SKU ID。名称精确优先，再按价格和商品 ID 升序取至多 3 件。
+5. 分类不能单独定位商品。序号需带款、个、件或张，明确商品与序号冲突时澄清。找现货用 SEARCH，查指定单品用 STOCK。有明确预算要求但未能提取金额时澄清，明确取消预算除外。
+6. “有没有支持主动降噪的耳机”走 SEARCH。先以受限属性匹配描述中的明确肯定句，再取前三款。无可靠证据时不发卡片并说明无法确认。属性只用于本轮描述匹配，未新增 Context 字段，后续筛选需重述属性。单品 DETAIL 可引用否定原文，不生成支持结论。
 
 ## 报文示例（虚构，供双端对齐）
 

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 public record AssistantController(AssistantService service, AssistantRateLimiter limiter) {
     @PostMapping("/api/assistant/chat")
     public Result<Reply> chat(@Valid @RequestBody Request body, HttpServletRequest request) {
-        limiter.check(request.getRemoteAddr());
-        return Result.ok(service.chat(body));
+        boolean allowModel = limiter.check(request.getRemoteAddr());
+        return Result.ok(service.chat(body,allowModel));
     }
 }

@@ -137,6 +137,35 @@ class AssistantTest {
     }
 
     @Test
+    void intentBoundaries() throws Exception {
+        var row = sku("黑色","Pro","50.00",2);
+        create(client+" A","不支持主动降噪",row);
+        var b = create(client+" B","支持主动降噪",row);
+        create(client+" C","可能支持主动降噪",row);
+        var list = ask("200元以内有货的耳机《"+client+"》",null);
+        assertEquals(Intent.SEARCH,list.intent());
+        var current = list.products().get(0);
+        assertEquals(current.id(),send(new Request("这款耳机多少钱",list.context(),current.id(),current.skuId()),200)
+                .products().get(0).id());
+        assertEquals(b.card().id(),send(new Request("第二款耳机多少钱",list.context(),current.id(),current.skuId()),200)
+                .products().get(0).id());
+        assertEquals(Intent.CLARIFY,ask("第二款键盘多少钱",list.context()).intent());
+        assertEquals(Intent.SEARCH,ask("第一次购买耳机",null).intent());
+        assertEquals(Intent.SEARCH,ask("200元以内有货的耳机",null).intent());
+        assertEquals(Intent.CLARIFY,ask("两百块以内的耳机",null).intent());
+        assertEquals(Intent.CLARIFY,ask("两百元的耳机",null).intent());
+        assertEquals(Intent.CLARIFY,ask("耳机预算两张百元钞",null).intent());
+        assertEquals(Intent.CLARIFY,ask("有货吗",null).intent());
+        assertEquals(Intent.STOCK,ask("第二款有货吗",list.context()).intent());
+        var matched = ask("有没有支持主动降噪的耳机《"+client+"》",null);
+        assertEquals(Intent.SEARCH,matched.intent());
+        assertEquals(List.of(b.card().id()),matched.products().stream().map(Product::id).toList());
+        assertEquals(Intent.SEARCH,ask("降噪耳机",list.context()).intent());
+        assertEquals(Intent.DETAIL,ask("《"+client+" B》耳机支持主动降噪吗",null).intent());
+        assertTrue(ask("蓝牙耳机《"+client+"》",null).answer().contains("无法确认"));
+    }
+
+    @Test
     void seedFollowUp() throws Exception {
         var search = ask("200 元以内的耳机",null);
         var refined = ask("黑色的呢",search.context());
@@ -163,6 +192,6 @@ class AssistantTest {
         var db = mock(CategoryMapper.class);
         when(db.all()).thenThrow(unavailable);
         assertEquals(50301,assertThrows(ApiException.class,() ->
-                new AssistantService(null,db).chat(new Request("耳机",null,null,null))).result().code());
+                new AssistantService(null,db,null).chat(new Request("耳机",null,null,null),false)).result().code());
     }
 }

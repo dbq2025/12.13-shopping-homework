@@ -13,17 +13,21 @@ import java.util.List;
 import static com.campus.mall.assistant.Assistant.Intent.*;
 
 @Service
-public record AssistantService(AssistantMapper mapper, CategoryMapper categories) {
-    public Reply chat(Request request) {
+public record AssistantService(AssistantMapper mapper, CategoryMapper categories, AssistantModelClient model) {
+    public Reply chat(Request request, boolean allowModel) {
         validate(request);
         try {
-            Query query = AssistantRules.parse(request,categories.all(),mapper);
-            return switch (query.intent()) {
-                case SEARCH, REFINE -> search(query);
+            var options = categories.all();
+            Query local = AssistantRules.parse(request,options,mapper);
+            Query parsed = allowModel && local.intent()!=UNSUPPORTED ? model.parse(request,options,local) : null;
+            Query query = parsed==null ? local : parsed;
+            Reply result = switch (query.intent()) {
+                case SEARCH, REFINE -> search(query,request.context());
                 case PRICE, STOCK, DETAIL -> consult(request,query);
                 case UNSUPPORTED -> reply(UNSUPPORTED,"我只能帮你查询商城商品、价格和库存。",request.context());
                 case CLARIFY -> clarify(request.context());
             };
+            return parsed==null ? result : new Reply(result.answer(),"MODEL",result.intent(),result.products(),result.context());
         } catch (DataAccessException e) {
             throw new ApiException(50301,"商品数据暂时不可用，请稍后再试");
         }
@@ -58,16 +62,19 @@ public record AssistantService(AssistantMapper mapper, CategoryMapper categories
     }
 
     private List<Product> find(Context filters, String id, String sku) {
-        return mapper.find(filters,AssistantRules.number(filters.keyword()),id,sku,true);
+        return mapper.find(filters,AssistantRules.number(filters.keyword()),id,sku,true,null);
     }
 
-    private Reply search(Query query) {
-        Context f = query.filters();
-        List<Product> rows = mapper.find(f,AssistantRules.number(f.keyword()),null,null,false);
+    private Reply search(Query query, Context old) {
+        Context f = query.merged(old);
+        String term = query.attribute()==Attribute.GENERAL ? null : AssistantRules.evidence(query.attribute());
+        List<Product> rows = mapper.find(f,AssistantRules.number(f.keyword()),null,null,false,term);
         var next = new Context(f.categoryId(),f.keyword(),f.minPrice(),f.maxPrice(),f.color(),f.model(),
                 rows.stream().map(Product::reference).toList(),null);
         String message = rows.isEmpty() ? "暂无符合条件的有货商品，可以调整预算或规格。"
                 : "以下是符合条件的有货商品，共展示 " + rows.size() + " 款。";
+        if (term!=null) message = rows.isEmpty() ? "根据现有商品资料无法确认有符合"+term+"要求的商品。"
+                : "以下商品资料明确提到支持"+term+"。继续筛选时请再次说明该属性。";
         return new Reply(message,"LOCAL",query.intent(),rows,next);
     }
 
@@ -79,7 +86,7 @@ public record AssistantService(AssistantMapper mapper, CategoryMapper categories
 
         // 详情页只在没有明确指代时参与定位，不能覆盖“第二款”。
         Reference target;
-        if (f.keyword()!=null || f.categoryId()!=null) {
+        if (f.keyword()!=null) {
             List<Product> named = find(f,null,null);
             if (named.size()!=1) return clarify(old);
             target = named.get(0).reference();
@@ -96,6 +103,7 @@ public record AssistantService(AssistantMapper mapper, CategoryMapper categories
         if (selected.isEmpty())
             return reply(CLARIFY,"该商品或规格已不可用，请重新选择。",old.focusOn(null));
         Product product = selected.get(0);
+        if (f.categoryId()!=null && !f.categoryId().equals(product.categoryId())) return clarify(old);
         // 更换颜色时只使用本轮的规格要求，黑色 Pro 不能限制白色标准版。
         if (f.color()!=null || f.model()!=null || f.minPrice()!=null || f.maxPrice()!=null) {
             List<Product> variants = find(f,target.productId(),null);

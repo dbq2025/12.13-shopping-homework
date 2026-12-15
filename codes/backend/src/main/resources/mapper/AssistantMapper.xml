@@ -12,6 +12,11 @@
       WHERE p.status='ON_SALE' AND p.deleted=0 AND s.active=1
       <if test="productId!=null">AND p.id=CAST(#{productId} AS UNSIGNED)</if>
       <if test="!includeEmpty">AND s.stock>0</if>
+      <!-- 仅接受独立肯定句。evidence 由 Java 枚举映射，不使用用户或模型原文。 -->
+      <if test="evidence!=null">
+        AND REGEXP_LIKE(p.description,CONCAT('(^|[。；;]) *(支持|具备|配备)',#{evidence},' *([。；;]|$)'))
+        AND NOT REGEXP_LIKE(p.description,'不|无|未|仅|可能|或许|待确认|未知|[?？]')
+      </if>
       <if test="skuId!=null">AND s.id=CAST(#{skuId} AS UNSIGNED)</if>
       <if test="filters.categoryId!=null">AND c.id=CAST(#{filters.categoryId} AS UNSIGNED)</if>
       <if test="filters.keyword!=null">AND LOCATE(#{filters.keyword},p.name)>0</if>

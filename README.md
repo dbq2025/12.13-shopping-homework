@@ -6,7 +6,18 @@
 
 [开发与学习计划](docs/E1-AI-ASSISTANT.md) · [任务单](docs/tickets/E1-ai-assistant.md) · [接口](docs/API.md#e1) · [E1.1 实测记录](tests/E1/E1.1.md)
 
-E1.1 提供公开离线后端，模型接入和网页入口尚未实施。本地 MySQL 与 Redis 仍需运行。无需添加任何 AI 变量，默认 AI_ENABLED=false，AI_RATE_LIMIT_PER_MINUTE=20。AI_BASE_URL、AI_MODEL、AI_API_KEY 默认为空，AI_TIMEOUT_MS 默认 8000，模型相关项留给 E1.2。真实凭据只放本机根目录 .env。
+E1.2 提供公开导购后端。默认使用离线规则，本地 MySQL 与 Redis 仍需运行。网页入口和真实模型评估留给 E1.3。当前验证范围见 [E1.2 记录](tests/E1/E1.2.md)。
+
+| 根目录 .env 配置项 | 默认值 | 用途 |
+|---|---|---|
+| AI_ENABLED | false | 仅明确启用后才允许外发，修改后需重启对应后端 |
+| AI_BASE_URL | 空 | 硅基流动使用 https://api.siliconflow.cn/v1，程序追加 /chat/completions |
+| AI_MODEL | 空 | deepseek-ai/DeepSeek-V4.1-Flash |
+| AI_API_KEY | 空 | 只填在本机 .env，禁止写入源码、日志及测试记录 |
+| AI_TIMEOUT_MS | 8000 | 总等待时间上限 8 秒，连接上限 2 秒 |
+| AI_RATE_LIMIT_PER_MINUTE | 20 | 单连接来源 IP 每 60 秒额度 |
+
+启用后会向服务商发送本轮问题、分类和精简条件，请勿输入隐私信息。模型只解析意图，每轮最多一次、并发最多两次。LOCAL 表示本地解析，MODEL 表示实际采用模型解析结果，两者都以数据库为准。限流存储故障时禁外发并在内存限流。付费验收仅在 E1.3 使用单独计数工具，日常启动请保持关闭。
 
 本轮 E1.1 服务在 18080。复建步骤见实测记录。若使用下方常规启动流程运行包含 E1 的新包，可改为 8080。Windows 上请勿在运行中的 JAR 所在目录直接重新 package，应使用独立构建目录。用 PowerShell 复现连续追问：
 
