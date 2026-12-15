@@ -1,0 +1,168 @@
+package com.campus.mall.assistant;
+
+import com.campus.mall.assistant.Assistant.*;
+import com.campus.mall.category.CategoryMapper;
+import com.campus.mall.common.ApiException;
+import com.campus.mall.product.Catalog.*;
+import com.campus.mall.product.ProductService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.*;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+@SpringBootTest(properties="mall.ai.enabled=false")
+@AutoConfigureMockMvc(print=MockMvcPrint.NONE)
+@Transactional
+class AssistantTest {
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired CategoryMapper categories;
+    @Autowired ProductService products;
+    @Autowired AssistantService service;
+    @Autowired StringRedisTemplate redis;
+    private final String client = UUID.randomUUID().toString();
+
+    private Reply send(Object request, int status) throws Exception {
+        var result = mvc.perform(post("/api/assistant/chat").servletPath("/api/assistant/chat")
+                .header("Authorization","Bearer invalid")
+                .with(r -> { r.setRemoteAddr(client); return r; })
+                .contentType("application/json").content(json.writeValueAsBytes(request)))
+                .andReturn().getResponse();
+        assertEquals(status,result.getStatus());
+        var body = json.readTree(result.getContentAsByteArray());
+        assertEquals(status==200 ? 0 : 40001,body.get("code").asInt());
+        if (status!=200) return null;
+        assertEquals("LOCAL",body.at("/data/mode").asText());
+        return json.treeToValue(body.get("data"),Reply.class);
+    }
+
+    private Reply ask(String message, Context context) throws Exception {
+        return send(new Request(message,context,null,null),200);
+    }
+
+    @Test
+    void publicPostAndValidation() throws Exception {
+        assertEquals(Intent.CLARIFY,ask("你好",null).intent());
+        assertEquals(Intent.UNSUPPORTED,ask("帮我下单",null).intent());
+        for (var msg : List.of("  ","x".repeat(301))) send(Map.of("message",msg),400);
+        send(Map.of("message","耳机","currentSkuId","1"),400);
+        send(Map.of("message","耳机","currentProductId","9999999999999999999"),400);
+        send(Map.of("message","耳机","token","test"),400);
+        send(Map.of("message","耳机","context",Map.of("references",List.of(Map.of()))),400);
+    }
+
+    private Sku sku(String color, String model, String price, int stock) {
+        return new Sku(null,color,model,price,stock);
+    }
+
+    private Detail create(String name, String description, Sku... rows) {
+        return products.save(null,new Input(categories.named("耳机").id(),name,description,
+                "/uploads/%032x.png".formatted(1),List.of(),false,Status.ON_SALE,List.of(rows)));
+    }
+
+    @Test
+    void followUpAndDetail() throws Exception {
+        String key = client;
+        var white = sku("白色","标准版","158.00",30);
+        var black = sku("黑色","Pro","198.00",30);
+        var first = create(key+" A","不支持主动降噪",sku("黑色","Pro","150.00",1));
+        var second = create(key+" B","校园系列 · 耳机",white,black);
+        Reply start = ask("200元以内的耳机《"+key+"》",null);
+        Reply color = ask("黑色的呢？",start.context());
+        assertEquals(2,color.products().size());
+        assertEquals("200.00",color.context().maxPrice());
+        assertEquals(Intent.REFINE,color.intent());
+        assertEquals(first.card().id(),color.products().get(0).id());
+        Reply price = ask("第二款多少钱？",color.context());
+        assertEquals("198.00",price.products().get(0).price());
+        assertEquals(second.card().id(),price.context().focus().productId());
+        assertEquals(color.context().references(),price.context().references());
+        var focus = price.context().focus();
+        Reply stock = send(new Request("这款还有白色吗？",price.context(),focus.productId(),focus.skuId()),200);
+        assertEquals("158.00",stock.products().get(0).price());
+        assertEquals("黑色",stock.context().color());
+        assertEquals("白色",stock.products().get(0).color());
+        assertEquals(Intent.STOCK,stock.intent());
+        assertEquals(color.context().references(),stock.context().references());
+        Reply detail = ask("这款支持主动降噪吗？",stock.context());
+        assertTrue(detail.answer().contains("无法确认"));
+        assertTrue(detail.products().isEmpty());
+        assertTrue(ask("第一款支持主动降噪吗",stock.context()).answer().contains("不支持主动降噪"));
+        assertEquals(Intent.CLARIFY,ask("第三款多少钱",stock.context()).intent());
+        assertEquals(Intent.CLARIFY,send(new Request("这款多少钱",null,first.card().id(),focus.skuId()),200).intent());
+        assertEquals(1,ask("改成180元以内",color.context()).products().size());
+        assertNull(ask("颜色不限",color.context()).context().color());
+        assertNull(ask("预算不限",color.context()).context().maxPrice());
+        Context next = ask("换成键盘",stock.context()).context();
+        assertNull(next.color());
+        assertNull(next.focus());
+        assertNull(next.maxPrice());
+        assertNull(next.keyword());
+        assertEquals(categories.named("键盘").id(),next.categoryId());
+    }
+
+    @Test
+    void skuVisibilityAndLiteralMatching() throws Exception {
+        var white = sku("白色","标准版","100.00",1);
+        var black = sku("黑色","Pro","190.00",0);
+        String key = client+"%_";
+        var item = create(key,"",white,black);
+        create(client+"QQ","",white);
+        assertEquals(1,ask("《"+key+"》",null).products().size());
+        assertEquals(item.card().id(),ask("看看"+key,null).products().get(0).id());
+        assertTrue(ask("《"+key+"》黑色有货吗",null).answer().contains("缺货"));
+        assertTrue(ask("黑色《"+key+"》",null).products().isEmpty());
+        var id = item.card().id();
+        var stock = send(new Request("这款还有黑色吗",null,id,null),200);
+        assertTrue(stock.answer().contains("缺货"));
+        assertTrue(stock.products().isEmpty());
+        products.save(Long.valueOf(id),new Input(item.card().categoryId(),key,"",item.card().cover(),
+                List.of(),false,Status.ON_SALE,List.of(white)));
+        assertEquals(Intent.CLARIFY,ask("这款多少钱",stock.context()).intent());
+        products.change(new Batch(List.of(id),Status.OFF_SALE));
+        assertTrue(ask("《"+key+"》",null).products().isEmpty());
+        products.delete(Long.parseLong(id));
+        assertTrue(ask("《"+key+"》",null).products().isEmpty());
+        assertTrue(ask("S1",null).products().stream().noneMatch(p -> p.name().contains("S10")));
+    }
+
+    @Test
+    void seedFollowUp() throws Exception {
+        var search = ask("200 元以内的耳机",null);
+        var refined = ask("黑色的呢",search.context());
+        assertTrue(refined.products().stream().allMatch(p -> p.color().equals("黑色")
+                && p.categoryName().equals("耳机") && Double.parseDouble(p.price())<=200 && p.stock()>0));
+        assertEquals(Intent.CLARIFY,ask("第二款和第三款多少钱",refined.context()).intent());
+        assertEquals(Intent.CLARIFY,ask("300到100元",refined.context()).intent());
+        Context range = ask("100到180元",refined.context()).context();
+        assertEquals("100.00",range.minPrice());
+        assertEquals("180.00",range.maxPrice());
+        assertNull(ask("改成150元以内",range).context().minPrice());
+    }
+
+    @Test
+    void limitsAndDatabaseErrors() {
+        var limiter = new AssistantRateLimiter(redis,1);
+        assertTrue(limiter.check(client));
+        assertEquals(42901,assertThrows(ApiException.class,() -> limiter.check(client)).result().code());
+        var unavailable = new DataAccessResourceFailureException("offline");
+        var down = mock(StringRedisTemplate.class, invocation -> {throw unavailable;});
+        var fallback = new AssistantRateLimiter(down,1);
+        assertFalse(fallback.check(client));
+        assertEquals(42901,assertThrows(ApiException.class,() -> fallback.check(client)).result().code());
+        var db = mock(CategoryMapper.class);
+        when(db.all()).thenThrow(unavailable);
+        assertEquals(50301,assertThrows(ApiException.class,() ->
+                new AssistantService(null,db).chat(new Request("耳机",null,null,null))).result().code());
+    }
+}

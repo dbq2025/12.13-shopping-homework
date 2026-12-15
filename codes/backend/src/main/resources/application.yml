@@ -25,6 +25,13 @@ spring:
       fail-on-unknown-properties: true
     time-zone: Asia/Shanghai
 mall:
+  ai:
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:}
+    model: ${AI_MODEL:}
+    api-key: ${AI_API_KEY:}
+    timeout-ms: ${AI_TIMEOUT_MS:8000}
+    rate-limit-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:20}
   jwt-secret: ${JWT_SECRET}
   admin-email: ${ADMIN_EMAIL}
   admin-password: ${ADMIN_PASSWORD}

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 final class BearerFilter extends OncePerRequestFilter {
+    static final String CHAT = "/api/assistant/chat";
     static final Set<String> PUBLIC = Set.of("/api/auth/captcha", "/api/auth/login",
             "/api/auth/register", "/api/admin/auth/login");
     private final Sessions sessions;
@@ -28,7 +29,8 @@ final class BearerFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return PUBLIC.contains(request.getServletPath());
+        return PUBLIC.contains(request.getServletPath())
+                || ("POST".equals(request.getMethod()) && CHAT.equals(request.getServletPath()));
     }
 
     @Override

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mall.assistant.AssistantMapper">
+  <!-- 先在同一行筛规格，再按商品分组。仅指定商品的咨询允许看到缺货规格。 -->
+  <select id="find" resultType="com.campus.mall.assistant.Assistant$Product">
+    WITH matches AS (
+      SELECT p.id,p.name,c.id categoryId,c.name categoryName,p.cover,
+             s.id skuId,s.color,s.model,s.price,s.stock,
+             ROW_NUMBER() OVER (PARTITION BY p.id ORDER BY s.stock>0 DESC,s.price,s.id) AS pos
+      FROM product p JOIN product_category c ON c.id=p.category_id
+      JOIN product_sku s ON s.product_id=p.id
+      WHERE p.status='ON_SALE' AND p.deleted=0 AND s.active=1
+      <if test="productId!=null">AND p.id=CAST(#{productId} AS UNSIGNED)</if>
+      <if test="!includeEmpty">AND s.stock>0</if>
+      <if test="skuId!=null">AND s.id=CAST(#{skuId} AS UNSIGNED)</if>
+      <if test="filters.categoryId!=null">AND c.id=CAST(#{filters.categoryId} AS UNSIGNED)</if>
+      <if test="filters.keyword!=null">AND LOCATE(#{filters.keyword},p.name)>0</if>
+      <if test="number!=null">AND REGEXP_LIKE(p.name,CONCAT('(^|[^A-Za-z0-9])',#{number},'([^A-Za-z0-9]|$)'),'i')</if>
+      <if test="filters.minPrice!=null">AND s.price>=CAST(#{filters.minPrice} AS DECIMAL(12,2))</if>
+      <if test="filters.maxPrice!=null">AND s.price&lt;=CAST(#{filters.maxPrice} AS DECIMAL(12,2))</if>
+      <if test="filters.color!=null">AND s.color=#{filters.color}</if>
+      <if test="filters.model!=null">AND s.model=#{filters.model}</if>
+    )
+    SELECT CAST(m.id AS CHAR) id,m.name,CAST(m.categoryId AS CHAR) categoryId,m.categoryName,m.cover,
+           CAST(m.skuId AS CHAR) skuId,m.color,m.model,CAST(m.price AS CHAR) price,m.stock
+    FROM matches m WHERE m.pos=1
+    ORDER BY (m.name=#{filters.keyword}) DESC,m.price,m.id LIMIT 3
+  </select>
+  <select id="mentionedName" resultType="string">
+    SELECT name FROM product
+    WHERE status='ON_SALE' AND deleted=0 AND CHAR_LENGTH(name) BETWEEN 2 AND 64
+      AND LOCATE(name,#{message})>0
+    ORDER BY CHAR_LENGTH(name) DESC,id LIMIT 1
+  </select>
+  <select id="description" resultType="string">
+    SELECT description FROM product WHERE id=CAST(#{productId} AS UNSIGNED) AND status='ON_SALE' AND deleted=0
+  </select>
+</mapper>

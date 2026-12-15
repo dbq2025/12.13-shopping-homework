@@ -16,3 +16,10 @@
 M2 后端通过 Maven 使用 [TwelveMonkeys ImageIO](https://github.com/haraldk/TwelveMonkeys/releases/tag/twelvemonkeys-3.15.0) 的 com.twelvemonkeys.imageio:imageio-webp:3.15.0（父 POM 标注 The BSD License）。ImageStorage 经 ImageIO 解码验证 WebP，未复制或修改上游源码。演示 PNG 为 Java2D 本地绘制。
 
 M4 未新增应用依赖，也未复制第三方源码。回归使用 [Postman Newman](https://github.com/postmanlabs/newman) 6.2.1（Apache-2.0），通过 Node 模块运行项目自编集合，未修改上游。后端截图使用本机已有 playwright-core 1.66.0（Apache-2.0）读取启动日志摘录和公开接口。前端依赖、版本及引用见[前端记录](../tests/frontend/M4.md)。
+
+## E1 · 设计调研
+
+2026-12-15 核对以下 main 分支文档与许可，版本标记是 README 文件的 Git blob SHA。E1.1 没有引入 SDK、复制源码或素材。E1.2 候选设计仅参考以下概念。
+
+- [Spring AI](https://github.com/spring-projects/spring-ai#features) · [Apache-2.0](https://github.com/spring-projects/spring-ai/blob/main/LICENSE.txt) · README `62f45035ca77de838861284d342e408334dbb6a3`。参考结构化输出到 Java 类型的思路。当前只有单次意图调用，暂不增加框架适配成本。
+- [OpenAI Java SDK](https://github.com/openai/openai-java#retries) · [Apache-2.0](https://github.com/openai/openai-java/blob/main/LICENSE) · README `0c7697a80f5c6d277748d236d3105c67ef61aa6d`。对照超时与默认重试行为，计划用已有 JDK HttpClient 和 Jackson 明确控制调用次数，代价是自行维护兼容协议。

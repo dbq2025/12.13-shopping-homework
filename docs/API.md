@@ -1,6 +1,6 @@
 # HTTP 接口契约 v1
 
-开发基线，尚未实现。表中路径已含 /api。GET 参数为查询串，{id} 或 {productId} 为路径 ID，其余默认 JSON 请求体。无表示不传。公开无需登录，登录允许 USER、ADMIN，用户仅 USER 本人，管理仅 ADMIN。保护接口传 `Authorization: Bearer <JWT>`。禁止通过请求指定本人 ID 或注册角色。
+课程接口 v1，另含独立增量 E1。表中路径已含 /api。GET 参数为查询串，{id} 或 {productId} 为路径 ID，其余默认 JSON 请求体。无表示不传。公开无需登录，登录允许 USER、ADMIN，用户仅 USER 本人，管理仅 ADMIN。保护接口传 `Authorization: Bearer <JWT>`。禁止通过请求指定本人 ID 或注册角色。
 
 ## 通用类型
 
@@ -8,6 +8,8 @@
 - P 为 page?:i 从 1 开始默认 1、size?:i 默认 20 上限 100。Page<T> 为 records:T[]、total:i、page:i、size:i。无数据 records 为空。分页默认 id 降序，分类按 sort、id 升序。keyword:s 为去空白后的名称包含匹配，用户匹配邮箱或昵称。
 - HTTP 200 成功，JSON 外层固定 code:i=0、message:s、data:表中返回类型。无数据的操作 data 为 null。错误 data 为 null，message 用于展示。401 清理当前会话回对应登录页，403 显示无权访问。
 - 400 为 40001 参数错误、40002 验证码无效。401 为 40101 凭据不匹配、40102 Token 缺失或失效。403 为 40301 角色不足、40302 账号禁用。404 为 40401 不存在或非本人资源。409 为 40901 重复或被引用、40902 商品或规格不可售、40903 库存不足、40904 状态冲突、40905 结算内容变化。413 为 41301 文件过大。500 为 50001 系统异常。
+
+- E1 增量错误码：HTTP 429 为 42901 导购请求过于频繁，HTTP 503 为 50301 导购商品数据暂时不可用。两者 data 均为 null。
 
 ## M1 · 认证和资料
 
@@ -95,6 +97,31 @@ CartItem = id:ID、productId:ID、skuId:ID、name:s、cover:s、color:s、model:
 | GET /api/admin/statistics/category-orders | 管理 | year:i 四位年 | {categoryId:ID,categoryName:s,orderCount:i,ratio:number}[] |
 
 两图按 [规格中的支付时间与分类口径](SPEC.md)。ratio 为 0–1 小数，保留四位，展示时转百分比。无成交分类返回空数组。
+
+<a id="e1"></a>
+## E1 · AI 导购助手
+
+独立公开 **POST /api/assistant/chat**，无需 JWT，不读取登录身份。请求 JSON，一次返回完整 Result。E1.1 只实现 LOCAL，MODEL 为 E1.2 接入后保留的模式。原有 48 个业务接口不变。
+
+- 请求 `message:s、context?:Context、currentProductId?:ID、currentSkuId?:ID`。消息 strip 后 1–300 个 Java 字符。当前 SKU 必须同时给出当前商品。首次发送 `{"message":"200 元以内的耳机"}`，后续将上一轮 data.context 原样回传。详情页同时传入页面实时选择的商品和 SKU。
+- 响应 data 为 `answer:s、mode:LOCAL/MODEL、intent:Intent、products:AssistantProduct[]、context:Context`。answer 为纯文本。商品卡片含 `id:ID、name:s、categoryId:ID、categoryName:s、cover:s、skuId:ID、color:s、model:s、price:money、stock:i`。价格属于匹配 SKU，不是 M2 Card.minPrice。详情链接由前端构造 `/products/{id}?skuId={skuId}`。
+- Reference 为 `productId:ID、skuId:ID`。Context 为六个可空筛选字段 `categoryId:ID、keyword:s、minPrice:money、maxPrice:money、color:s、model:s` 加上 `references:Reference[]、focus:Reference/null`。references 必传，0–3 项，记录最近一次搜索或筛选顺序。focus 记录咨询目标。初始筛选和 focus 为空，references 为 []。文本筛选字段最长 64，金额非负、最多 10 位整数和两位小数，ID 在正 long 范围。上下文不承载价格或库存事实。
+- 40001 包括空消息、超长、格式错误、无商品的当前 SKU、非法 ID 或传入价格区间倒置。新问题无法理解、引用失效、无结果、资料不足均正常返回 200/0。限流默认每连接 IP 每 60 秒 20 次，超限 42901，商品数据不可用 50301。
+
+| Intent | 读取与更新 | 保留和清空 | 卡片 |
+|---|---|---|---|
+| SEARCH | 按本轮品类或商品名称、编号重建六个条件，写新 references | 清除旧筛选、旧引用及 focus | 0–3 |
+| REFINE | 读取旧六字段，覆盖明确更改项，重查并写 references | 其余继承，清空 focus | 0–3 |
+| PRICE | 定位商品与规格，查现价，更新 focus | 原筛选和 references 不变 | 有货 1，否则 0 |
+| STOCK | 定位商品，用本轮颜色或型号查规格，匹配后更新 focus | 无匹配保留原状态，原筛选和 references 不变 | 有货 1，否则 0 |
+| DETAIL | 按定位目标查描述，更新 focus | 原筛选和 references 不变 | 0 |
+| CLARIFY | 序号越界、歧义或矛盾时请求补充 | 保留原状态，已失效目标清空 focus | 0 |
+| UNSUPPORTED | 不执行交易等非导购请求 | 原状态不变 | 0 |
+
+1. SEARCH 换品类或换商品时仅使用本轮重新明确的条件。REFINE 改预算重建上下界，“预算不限”“不限颜色”“不限型号”“不限名称”清空对应项。无匹配保留新条件，references 清空。上下文只在同一浏览器会话保存，清空、刷新或换身份时省略。
+2. 咨询目标按本轮明示名称或序号 → 当前详情商品 → focus → 唯一推荐定位，冲突或不唯一时澄清。重新校验在售、未删除、启用规格和归属。切换商品不继承前一商品 SKU。明确新规格时在目标商品内重新匹配，不继承冲突的颜色或型号。否则按指代卡片、当前页面或 focus 使用对应规格，只有商品 ID 时取最低价有货规格。允许说明缺货，不发缺货卡片。
+3. 例子：先问“200 元以内的耳机”，再问“黑色的呢”生成新列表。问“第二款多少钱”读取 references[1]，单卡回答不重排列表。打开详情问“这款还有白色吗”以页面商品查询白色，并保留原列表及黑色筛选。问“支持主动降噪吗”仅引用匹配描述，资料不足明确无法确认。
+4. keyword 仅由后端从原文中的引号或书名号商品名、S 系列编号或在售完整名称提取，追问可继承。只匹配 product.name，参数绑定 LOCATE，不解释 % 和 _，编号额外要求完整边界。分类、价格和规格在同一有货 SKU 上过滤，每个商品取最低价，同价按 SKU ID。名称精确优先，再按价格和商品 ID 升序取至多 3 件。
 
 ## 报文示例（虚构，供双端对齐）
 

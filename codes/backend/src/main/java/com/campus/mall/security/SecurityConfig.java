@@ -38,6 +38,7 @@ public class SecurityConfig {
                 .addFilterBefore(new BearerFilter(sessions, json), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(BearerFilter.PUBLIC.toArray(String[]::new)).permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, BearerFilter.CHAT).permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/uploads/**", "/api/categories",
                                 "/api/home", "/api/products", "/api/products/*").permitAll()
                         .requestMatchers("/api/favorites/**", "/api/cart/**", "/api/orders/**").hasRole("USER")

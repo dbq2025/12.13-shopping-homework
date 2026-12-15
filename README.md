@@ -2,6 +2,38 @@
 
 一套单商户数码商城，覆盖购物前台与管理后台。M1–M3 已提供认证、用户、商品、收藏、购物车、订单和统计共 48 个接口及公开图片。共同验收进度见[里程碑](docs/MILESTONES.md)、[后端记录](tests/backend/M4.md)和[前端记录](tests/frontend/M4.md)。
 
+## 自选扩展 E1 · AI 导购助手
+
+[开发与学习计划](docs/E1-AI-ASSISTANT.md) · [任务单](docs/tickets/E1-ai-assistant.md) · [接口](docs/API.md#e1) · [E1.1 实测记录](tests/E1/E1.1.md)
+
+E1.1 提供公开离线后端，模型接入和网页入口尚未实施。本地 MySQL 与 Redis 仍需运行。无需添加任何 AI 变量，默认 AI_ENABLED=false，AI_RATE_LIMIT_PER_MINUTE=20。AI_BASE_URL、AI_MODEL、AI_API_KEY 默认为空，AI_TIMEOUT_MS 默认 8000，模型相关项留给 E1.2。真实凭据只放本机根目录 .env。
+
+本轮 E1.1 服务在 18080。复建步骤见实测记录。若使用下方常规启动流程运行包含 E1 的新包，可改为 8080。Windows 上请勿在运行中的 JAR 所在目录直接重新 package，应使用独立构建目录。用 PowerShell 复现连续追问：
+
+```powershell
+$uri = 'http://127.0.0.1:18080/api/assistant/chat'
+function Invoke-MallGuide([string]$Question, $Context, $Item) {
+    $body = @{ message = $Question }
+    if ($Context) { $body.context = $Context }
+    if ($Item) {
+        $body.currentProductId = $Item.id
+        $body.currentSkuId = $Item.skuId
+    }
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 8))
+    (Invoke-RestMethod -Method Post -Uri $uri -ContentType 'application/json; charset=utf-8' -Body $bytes).data
+}
+$first = Invoke-MallGuide '200 元以内的耳机'
+$black = Invoke-MallGuide '黑色的呢' $first.context
+$black.products | Format-Table name,color,model,price,stock
+if ($black.products.Count -ge 2) {
+    $price = Invoke-MallGuide '第二款多少钱' $black.context
+    $price.answer
+    $white = Invoke-MallGuide '这款还有白色吗' $price.context $black.products[1]
+    $white.answer
+    (Invoke-MallGuide '这款支持主动降噪吗' $white.context).answer
+}
+```
+
 ## 开发入口
 
 1. 阅读 [协作规则](AGENTS.md)、[技术规格](docs/SPEC.md) 和 [接口契约](docs/API.md)。
