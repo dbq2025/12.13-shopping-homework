@@ -36,7 +36,7 @@ class AssistantModelTest {
     volatile JsonNode sent;
     volatile boolean authorized;
     volatile int status = 200;
-    volatile byte[] body;
+    volatile byte[] body, reasonBody;
     volatile CountDownLatch entered, release;
     static String base;
     AssistantService service;
@@ -61,7 +61,7 @@ class AssistantModelTest {
                 sent = json.readTree(exchange.getRequestBody());
                 if (status==0) return;
                 if (status==307) exchange.getResponseHeaders().set("Location","/other");
-                byte[] bytes = body;
+                byte[] bytes = reasonBody!=null && sent.at("/messages/0/content").asText().contains("candidates") ? reasonBody : body;
                 exchange.sendResponseHeaders(status,bytes.length);
                 if (entered!=null) {
                     entered.countDown();
@@ -93,9 +93,10 @@ class AssistantModelTest {
 
     ObjectNode delta(String intent) {
         var obj = json.createObjectNode().put("intent",intent).put("useCurrentProduct",false);
-        for (String field : List.of("category","minPrice","maxPrice","color","model","referenceIndex","attribute"))
+        for (String field : List.of("category","minPrice","maxPrice","color","model","referenceIndex","scenario","sort"))
             obj.putNull(field);
         obj.putArray("clearFields");
+        obj.putArray("attributes");
         return obj;
     }
 
@@ -132,6 +133,25 @@ class AssistantModelTest {
             assertTrue(authorized);
         }
         assertEquals(2,calls.get());
+    }
+
+    @Test
+    void reasonMustReferToCurrentCandidate() throws Exception {
+        var req=new Request("推荐耳机",null,null,null);
+        for (var result:List.of("{\"ref\":\"P1\",\"fact\":1}","{\"ref\":\"P9\",\"fact\":1}",
+                "{\"ref\":\"P1\",\"fact\":500}","{\"ref\":\"P1\",\"fact\":1,\"text\":\"免费\"}")) {
+            int before=calls.get();
+            respond(result);
+            reasonBody=body;
+            respond(delta("SEARCH").put("category","耳机").toString());
+            var answer=service.chat(req,true);
+            assertEquals(before+2,calls.get());
+            assertEquals("MODEL",answer.mode());
+            assertEquals(before==0?"MODEL":"TEMPLATE",answer.answerMode());
+            assertFalse(answer.answer().contains("免费"));
+            assertFalse(sent.at("/messages/1/content").asText().contains("推荐耳机"));
+            assertFalse(answer.products().isEmpty());
+        }
     }
 
     @Test
@@ -173,12 +193,12 @@ class AssistantModelTest {
         assertEquals("200.00",input.at("/previousFilters/maxPrice").asText());
         assertFalse(input.toString().matches(".*(productId|skuId|keyword|references|token|第二款).*"));
         var detail = ask(new Request("这款支持主动降噪吗",white.context(),second.id(),second.skuId()),
-                delta("DETAIL").put("attribute","ANC").put("useCurrentProduct",true));
+                delta("DETAIL").put("useCurrentProduct",true).set("attributes",json.createArrayNode().add("ANC")));
         assertTrue(detail.products().isEmpty());
         assertTrue(detail.answer().contains("无法确认"));
-        var clear = delta("REFINE");
-        clear.withArray("clearFields").add("MIN_PRICE").add("MAX_PRICE");
-        assertNull(ask(new Request("预算不限",black.context(),null,null),clear).context().maxPrice());
+        int before=calls.get();
+        assertNull(service.chat(new Request("预算不限",black.context(),null,null),true).context().maxPrice());
+        assertEquals(before,calls.get());
     }
 
     @Test

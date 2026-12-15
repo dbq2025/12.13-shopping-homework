@@ -4,19 +4,14 @@
   <!-- 先在同一行筛规格，再按商品分组。仅指定商品的咨询允许看到缺货规格。 -->
   <select id="find" resultType="com.campus.mall.assistant.Assistant$Product">
     WITH matches AS (
-      SELECT p.id,p.name,c.id categoryId,c.name categoryName,p.cover,
+      SELECT p.id,p.name,c.id categoryId,c.name categoryName,p.cover,p.description,p.recommended,
              s.id skuId,s.color,s.model,s.price,s.stock,
-             ROW_NUMBER() OVER (PARTITION BY p.id ORDER BY s.stock>0 DESC,s.price,s.id) AS pos
+             ROW_NUMBER() OVER (PARTITION BY p.id ORDER BY s.stock>0 DESC,s.price <if test="filters.sort.name()=='EXPENSIVE'">DESC</if>,s.id) AS pos
       FROM product p JOIN product_category c ON c.id=p.category_id
       JOIN product_sku s ON s.product_id=p.id
       WHERE p.status='ON_SALE' AND p.deleted=0 AND s.active=1
       <if test="productId!=null">AND p.id=CAST(#{productId} AS UNSIGNED)</if>
       <if test="!includeEmpty">AND s.stock>0</if>
-      <!-- 仅接受独立肯定句。evidence 由 Java 枚举映射，不使用用户或模型原文。 -->
-      <if test="evidence!=null">
-        AND REGEXP_LIKE(p.description,CONCAT('(^|[。；;]) *(支持|具备|配备)',#{evidence},' *([。；;]|$)'))
-        AND NOT REGEXP_LIKE(p.description,'不|无|未|仅|可能|或许|待确认|未知|[?？]')
-      </if>
       <if test="skuId!=null">AND s.id=CAST(#{skuId} AS UNSIGNED)</if>
       <if test="filters.categoryId!=null">AND c.id=CAST(#{filters.categoryId} AS UNSIGNED)</if>
       <if test="filters.keyword!=null">AND LOCATE(#{filters.keyword},p.name)>0</if>
@@ -27,17 +22,14 @@
       <if test="filters.model!=null">AND s.model=#{filters.model}</if>
     )
     SELECT CAST(m.id AS CHAR) id,m.name,CAST(m.categoryId AS CHAR) categoryId,m.categoryName,m.cover,
-           CAST(m.skuId AS CHAR) skuId,m.color,m.model,CAST(m.price AS CHAR) price,m.stock
+           CAST(m.skuId AS CHAR) skuId,m.color,m.model,CAST(m.price AS CHAR) price,m.stock,m.description,m.recommended
     FROM matches m WHERE m.pos=1
-    ORDER BY (m.name=#{filters.keyword}) DESC,m.price,m.id LIMIT 3
+    ORDER BY (m.name=#{filters.keyword}) DESC,m.price,m.id
   </select>
   <select id="mentionedName" resultType="string">
     SELECT name FROM product
     WHERE status='ON_SALE' AND deleted=0 AND CHAR_LENGTH(name) BETWEEN 2 AND 64
       AND LOCATE(name,#{message})>0
     ORDER BY CHAR_LENGTH(name) DESC,id LIMIT 1
-  </select>
-  <select id="description" resultType="string">
-    SELECT description FROM product WHERE id=CAST(#{productId} AS UNSIGNED) AND status='ON_SALE' AND deleted=0
   </select>
 </mapper>

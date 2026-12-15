@@ -10,7 +10,7 @@ export const messageOf = (error: unknown) =>
 
 http.interceptors.request.use(config => {
   if (config.url === '/assistant/chat') {
-    config.timeout = 15000
+    config.timeout = 18000
     return config
   }
   const token = useAuth().token
@@ -20,9 +20,9 @@ http.interceptors.request.use(config => {
   return config
 })
 
-export async function request<T>(method: string, url: string, body?: object): Promise<T> {
+export async function request<T>(method: string, url: string, body?: object, signal?: AbortSignal): Promise<T> {
   const res = await http.request<{ code: number; message: string; data: T }>({
-    method, url, ...(method === 'GET' ? { params: body } : { data: body }),
+    method, url, signal, ...(method === 'GET' ? { params: body } : { data: body }),
     validateStatus: () => true,
   })
   if (res.status === 200 && res.data?.code === 0) return res.data.data

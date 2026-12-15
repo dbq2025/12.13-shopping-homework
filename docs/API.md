@@ -99,35 +99,44 @@ CartItem = id:ID、productId:ID、skuId:ID、name:s、cover:s、color:s、model:
 两图按 [规格中的支付时间与分类口径](SPEC.md)。ratio 为 0–1 小数，保留四位，展示时转百分比。无成交分类返回空数组。
 
 <a id="e1"></a>
-## E1 · AI 导购助手
+## E1 · AI 导购助手（含 E2 扩展）
 
 独立公开 **POST /api/assistant/chat**，无需 JWT，不读取登录身份。请求 JSON，一次返回完整 Result。原有 48 个业务接口不变。
 
-E1.3 网页仅此请求不附加登录令牌，等待上限 15 秒，不自动重试。失败不写入上下文，手动重试复用当轮问题、上下文和详情选择。点击卡片后按详情接口返回的 SKU 列表核对归属与库存，非法或失效规格提示并回退。详情页手动换规格同步已有 skuId 查询参数。价格和库存以实时查询为准。
+E2 网页仅此请求不附加登录令牌，等待上限 18 秒，不自动重试。失败不写入上下文，手动重试复用当轮问题、上下文和详情选择。点击卡片后按详情接口返回的 SKU 列表核对归属与库存，非法或失效规格提示并回退。详情页手动换规格同步已有 skuId 查询参数。价格和库存以实时查询为准。
 
-- E1.2 的 MODEL 表示模型意图已通过校验并参与本轮处理。LOCAL 表示使用本地规则，包括关闭外发、缺配置、Redis 故障、并发满、上游错误、超时或模型结果无效。两种模式都由后端查库、生成回答，均可能返回澄清。上游 429 降级后仍为 HTTP 200，本站限流才返回 42901。上游正文与错误细节不下发。
+- mode 为 MODEL 表示模型意图已通过校验并参与本轮处理。LOCAL 表示使用本地规则，包括关闭外发、缺配置、Redis 故障、并发满、上游错误、超时或模型结果无效。两种模式都由后端查库、生成回答，均可能返回澄清。上游 429 降级后仍为 HTTP 200，本站限流才返回 42901。上游正文与错误细节不下发。
 
-- 请求 `message:s、context?:Context、currentProductId?:ID、currentSkuId?:ID`。消息 strip 后 1–300 个 Java 字符。当前 SKU 必须同时给出当前商品。首次发送 `{"message":"200 元以内的耳机"}`，后续将上一轮 data.context 原样回传。详情页同时传入页面实时选择的商品和 SKU。
-- 响应 data 为 `answer:s、mode:LOCAL/MODEL、intent:Intent、products:AssistantProduct[]、context:Context`。answer 为纯文本。商品卡片含 `id:ID、name:s、categoryId:ID、categoryName:s、cover:s、skuId:ID、color:s、model:s、price:money、stock:i`。价格属于匹配 SKU，不是 M2 Card.minPrice。详情链接由前端构造 `/products/{id}?skuId={skuId}`。
-- Reference 为 `productId:ID、skuId:ID`。Context 为六个可空筛选字段 `categoryId:ID、keyword:s、minPrice:money、maxPrice:money、color:s、model:s` 加上 `references:Reference[]、focus:Reference/null`。references 必传，0–3 项，记录最近一次搜索或筛选顺序。focus 记录咨询目标。初始筛选和 focus 为空，references 为 []。文本筛选字段最长 64，金额非负、最多 10 位整数和两位小数，ID 在正 long 范围。上下文不承载价格或库存事实。
+- 请求 `message:s、context?:Context、currentProductId?:ID、currentSkuId?:ID、compareReferences?:Reference[2]`。消息 strip 后 1–300 个 Java 字符。当前 SKU 必须同时给出当前商品。首次发送 `{"message":"200 元以内的耳机"}`，后续将上一轮 data.context 原样回传。详情页同时传入页面实时选择的商品和 SKU。
+- 响应 data 为 `answer:s、mode:LOCAL/MODEL、intent:Intent、products:AssistantProduct[]、context:Context、answerMode:TEMPLATE/MODEL、suggestions:s[]、comparison:Comparison/null`。answer 为纯文本。商品卡片含 `id:ID、name:s、categoryId:ID、categoryName:s、cover:s、skuId:ID、color:s、model:s、price:money、stock:i、reasons:s[]`。价格属于匹配 SKU，不是 M2 Card.minPrice。详情链接由前端构造 `/products/{id}?skuId={skuId}`。
+- Reference 为 `productId:ID、skuId:ID`。Context 为六个可空筛选字段 `categoryId:ID、keyword:s、minPrice:money、maxPrice:money、color:s、model:s` 加上 `references:Reference[]、focus:Reference/null、attributes?:Attribute[]、scenario?:Scenario/null、sort?:Sort`。references 必传，0–3 项，记录最近一次搜索或筛选顺序。focus 记录咨询目标。初始筛选和 focus 为空，references 为 []。文本筛选字段最长 64，金额非负、最多 10 位整数和两位小数，ID 在正 long 范围。上下文不承载价格或库存事实。
 - 40001 包括空消息、超长、格式错误、无商品的当前 SKU、非法 ID 或传入价格区间倒置。新问题无法理解、引用失效、无结果、资料不足均正常返回 200/0。限流默认每连接 IP 每 60 秒 20 次，超限 42901，商品数据不可用 50301。
 
 | Intent | 读取与更新 | 保留和清空 | 卡片 |
 |---|---|---|---|
-| SEARCH | 按本轮品类或商品名称、编号重建六个条件，写新 references | 清除旧筛选、旧引用及 focus | 0–3 |
-| REFINE | 读取旧六字段，覆盖明确更改项，重查并写 references | 其余继承，清空 focus | 0–3 |
+| SEARCH | 按本轮品类或商品名称、编号重建条件，写新 references | 清除旧筛选、旧引用及 focus，首次补齐品类时继承待定条件 | 0–3 |
+| REFINE | 读取旧筛选，覆盖明确更改项，重查并写 references | 其余继承，清空 focus | 0–3 |
 | PRICE | 定位商品与规格，查现价，更新 focus | 原筛选和 references 不变 | 有货 1，否则 0 |
 | STOCK | 定位商品，用本轮颜色或型号查规格，匹配后更新 focus | 无匹配保留原状态，原筛选和 references 不变 | 有货 1，否则 0 |
 | DETAIL | 按定位目标查描述，更新 focus | 原筛选和 references 不变 | 0 |
-| CLARIFY | 序号越界、歧义或矛盾时请求补充 | 保留原状态，已失效目标清空 focus | 0 |
+| COMPARE | 选择两件同类有货规格，重新查询并生成 comparison | 原筛选、references 和 focus 不变 | 2 |
+| CLARIFY | 序号越界、歧义或矛盾时请求补充 | 缺品类时保留已给条件，已失效目标清空 focus | 0 |
 | UNSUPPORTED | 不执行交易等非导购请求 | 原状态不变 | 0 |
 
 1. SEARCH 换品类或换商品时仅使用本轮重新明确的条件。REFINE 改预算重建上下界，“预算不限”“不限颜色”“不限型号”“不限名称”清空对应项。无匹配保留新条件，references 清空。上下文只在同一浏览器会话保存，清空、刷新或换身份时省略。
 2. 咨询目标按本轮明示名称或序号 → 当前详情商品 → focus → 唯一推荐定位，冲突或不唯一时澄清。重新校验在售、未删除、启用规格和归属。切换商品不继承前一商品 SKU。明确新规格时在目标商品内重新匹配，不继承冲突的颜色或型号。否则按指代卡片、当前页面或 focus 使用对应规格，只有商品 ID 时取最低价有货规格。允许说明缺货，不发缺货卡片。
 3. 例子：先问“200 元以内的耳机”，再问“黑色的呢”生成新列表。问“第二款多少钱”读取 references[1]，单卡回答不重排列表。打开详情问“这款还有白色吗”以页面商品查询白色，并保留原列表及黑色筛选。问“支持主动降噪吗”仅引用匹配描述，资料不足明确无法确认。
-4. keyword 仅由后端从原文中的引号或书名号商品名、S 系列编号或在售完整名称提取，追问可继承。只匹配 product.name，参数绑定 LOCATE，不解释 % 和 _，编号额外要求完整边界。分类、价格和规格在同一有货 SKU 上过滤，每个商品取最低价，同价按 SKU ID。名称精确优先，再按价格和商品 ID 升序取至多 3 件。
+4. keyword 仅由后端从原文中的引号或书名号商品名、S 系列编号或在售完整名称提取，追问可继承。只匹配 product.name，参数绑定 LOCATE，不解释 % 和 _，编号额外要求完整边界。分类、价格和规格在同一有货 SKU 上过滤，每个商品取最低价规格（EXPENSIVE 取最高价），同价按 SKU ID。名称精确优先，然后应用 E2 排序，至多 3 件。
 5. 分类不能单独定位商品。序号需带款、个、件或张，明确商品与序号冲突时澄清。找现货用 SEARCH，查指定单品用 STOCK。有明确预算要求但未能提取金额时澄清，明确取消预算除外。
-6. “有没有支持主动降噪的耳机”走 SEARCH。先以受限属性匹配描述中的明确肯定句，再取前三款。无可靠证据时不发卡片并说明无法确认。属性只用于本轮描述匹配，未新增 Context 字段，后续筛选需重述属性。单品 DETAIL 可引用否定原文，不生成支持结论。
+6. “有没有支持主动降噪的耳机”走 SEARCH。先以受限属性匹配描述中的明确肯定句，再取前三款。无可靠证据时不发卡片并说明无法确认。属性筛选随条件继承。单品 DETAIL 可引用否定原文，不生成支持结论。
+
+### E2 · 筛选、对比与解释
+
+- 旧请求可省略新增字段。attributes 默认 []，最多 5 项且不可重复，取 ANC、BLUETOOTH、BATTERY_LIFE、SILENT、REFRESH_RATE。功能筛选要求全部有证据，按品类参数短句匹配。scenario 取 STUDY、OFFICE、GAME、COMMUTE 或 null，是排序偏好。sort 默认 RECOMMENDED，依次优先用途、推荐标记、资料可用性（非关键词搜索）、价格、ID。CHEAP 和 EXPENSIVE 分别按价格升降序，同价按商品 ID。
+- 追问增加属性取并集，“不要求主动降噪”移除单项，“不限功能”“不限用途”“默认排序”分别重置。“便宜一点”“贵一点”参考 focus 或首张推荐的实时价格，收紧原价格区间。首次只给预算或用途时保留条件并请求品类。同品类追加条件可进入 REFINE。“换成键盘”重新搜索。
+- compareReferences 必须刚好两项，元素同 Reference。可直接发送 `{"message":"对比选中的两款","compareReferences":[{"productId":"5","skuId":"9"},{"productId":"9","skuId":"17"}]}`，编号仅示意。显式选卡优先，文本可用两个 S 编号、两个列表序号、当前详情与一个序号。按编号单独查询时默认各自最低价有货规格，精确比价用选卡。无效、重复、跨品类或缺货先澄清。comparison 仅成功对比时非空，含 difference（非负 money 绝对差额）和 rows（每行三个字符串，依次为项目、左值、右值）。对比按 products 顺序显示，未提供的参数不推断。
+- suggestions 为可直接作为下一轮 message 的纯文本数组。无结果时至多三项单条件调整，只在重新检索有结果时提供，不改当前条件。品类澄清另可给四个常用品类。reasons 是公开规格摘要。answerMode=MODEL 代表第二阶段选择的证据已过校验，Java 按模板渲染，TEMPLATE 表示没有使用第二阶段结果。mode 单独记录意图来源，所以 LOCAL + MODEL 也可能出现。客户端中止等待不会保证撤回已发出的上游调用。
+- 非法枚举、重复属性、错误对比数组长度或 ID 返回 40001。失效引用和资料缺失正常返回 200/0。其余错误码、匿名访问、单次完整响应与 E1 一致。
 
 ## 报文示例（虚构，供双端对齐）
 

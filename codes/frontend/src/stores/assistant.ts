@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { ask, type Context, type Question, type Reference, type Reply } from '../api/assistant'
+import { ask, type Context, type Question, type Reference, type AssistantProduct, type Reply } from '../api/assistant'
 import { ApiError } from '../utils/request'
 import { useAuth } from './auth'
 
@@ -12,27 +12,53 @@ export const useAssistant = defineStore('assistant', () => {
   const current = ref<Reference>()
   const draft = ref('')
   const busy = ref(false)
-  let context:Context|undefined
+  const context = ref<Context>()
+  const selected = ref<AssistantProduct[]>([])
+  const currentLabel = ref('')
+  let pending:AbortController|undefined
   let generation = 0
 
   function clear() {
     generation++
     turns.value = []
     draft.value = ''
-    context = undefined
+    context.value = undefined
+    selected.value = []
     busy.value = false
   }
   watch(() => auth.token, clear, { flush:'sync' })
 
-  async function send(retry = false) {
+  function resetFilters() {
+    context.value = undefined
+    selected.value = []
+    draft.value = ''
+  }
+
+  function stop() {
+    if (!busy.value) return
+    pending?.abort()
+    generation++
+    busy.value = false
+    const turn = turns.value.at(-1)
+    if (turn) turn.error = '已停止等待'
+  }
+
+  function toggle(item:AssistantProduct) {
+    const index = selected.value.findIndex(p=>p.skuId===item.skuId)
+    if (index>=0) selected.value.splice(index,1)
+    else if (selected.value.length<2) selected.value.push(item)
+  }
+
+  async function send(retry = false, quick?:string, compare=false) {
     if (busy.value) return
-    const message = draft.value.trim()
+    const message = quick ?? draft.value.trim()
     if (!retry) {
       if (!message || message.length > 300) return
-      turns.value.push({ question:{ message, context,
+      turns.value.push({ question:{ message, context:context.value,
+        compareReferences:compare ? selected.value.map(p=>({productId:p.id,skuId:p.skuId})) : undefined,
         currentProductId:current.value?.productId, currentSkuId:current.value?.skuId } })
       if (turns.value.length > 10) turns.value.shift()
-      draft.value = ''
+      if (!quick) draft.value = ''
     }
     const turn = turns.value.at(-1)
     if (!turn || (retry && !turn.error)) return
@@ -40,10 +66,12 @@ export const useAssistant = defineStore('assistant', () => {
     busy.value = true
     turn.error = undefined
     try {
-      const reply = await ask(turn.question)
+      pending = new AbortController()
+      const reply = await ask(turn.question,pending.signal)
       if (version !== generation) return
       turn.reply = reply
-      context = reply.context
+      context.value = reply.context
+      if (reply.comparison) selected.value = []
     } catch (e) {
       if (version !== generation) return
       const code = e instanceof ApiError ? e.code : 0
@@ -55,5 +83,5 @@ export const useAssistant = defineStore('assistant', () => {
       if (version === generation) busy.value = false
     }
   }
-  return { turns, current, draft, busy, send, clear }
+  return { turns, current, currentLabel, selected, toggle, resetFilters, stop, context, draft, busy, send, clear }
 })

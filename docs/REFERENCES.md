@@ -26,3 +26,7 @@ E1.3 复用项目锁定的 Vue、Pinia、Element Plus、Axios 和现有 Playwrig
 - [Spring AI](https://github.com/spring-projects/spring-ai#features) · [Apache-2.0](https://github.com/spring-projects/spring-ai/blob/main/LICENSE.txt) · README `62f45035ca77de838861284d342e408334dbb6a3`。参考结构化输出到 Java 类型的思路。当前只有单次意图调用，暂不增加框架适配成本。
 - [OpenAI Java SDK](https://github.com/openai/openai-java#retries) · [Apache-2.0](https://github.com/openai/openai-java/blob/main/LICENSE) · README `0c7697a80f5c6d277748d236d3105c67ef61aa6d`。对照超时与默认重试行为，用已有 JDK HttpClient 和 Jackson 控制调用次数，代价是自行维护兼容协议。
 - [硅基流动 Chat Completions](https://docs.siliconflow.cn/docs/api/chat-completions-post) · [模型目录](https://www.siliconflow.cn/models)。2026-12-15 参考 v1 接口、JSON 模式和 deepseek-ai/DeepSeek-V4.1-Flash 标识。使用托管 API 协议，未分发模型或第三方实现。E1.2 仅模拟协议，模型参数与账号权限待 E1.3 实测。
+
+## E2 · 导购体验
+
+2026-12-15 延续 E1 的 JDK 17 HttpClient、Jackson、MyBatis、MySQL 8、Vue 3 与 Playwright Core。沿用硅基流动 Chat Completions 的 JSON 模式，真实运行见 [E2 验证](../tests/E2/E2.md)。用户提供的 WorkBuddy 建议用于评估属性资料、排序、对比和评测思路。演示参数为虚构，未复制厂商资料、第三方源码或素材。没有新增项目依赖或许可证。

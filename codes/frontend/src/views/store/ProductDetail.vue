@@ -18,13 +18,14 @@ import {addItem} from '../../api/cart'
 const quantity=ref(1)
 const assistant=useAssistant()
 watch(sku, selected=>{
+  assistant.currentLabel=selected ? [data.value?.name,selected.color,selected.model].join(" · ") : ""
   assistant.current=selected?.id ? {productId:id,skuId:selected.id} : undefined
   // 手动换规格后同步导购链接，保证再次点击原卡片也会触发定位。
   if(selected?.id && route.params.id===id && route.query.skuId!==undefined && route.query.skuId!==selected.id){
     void router.replace({query:{...route.query,skuId:selected.id}})
   }
 })
-onUnmounted(()=>{assistant.current=undefined})
+onUnmounted(()=>{assistant.current=undefined;assistant.currentLabel=""})
 function selectRequestedSku(){
   if(!data.value || route.params.id!==id) return
   const rows=data.value.skus

@@ -152,8 +152,8 @@ class AssistantTest {
         assertEquals(Intent.CLARIFY,ask("第二款键盘多少钱",list.context()).intent());
         assertEquals(Intent.SEARCH,ask("第一次购买耳机",null).intent());
         assertEquals(Intent.SEARCH,ask("200元以内有货的耳机",null).intent());
-        assertEquals(Intent.CLARIFY,ask("两百块以内的耳机",null).intent());
-        assertEquals(Intent.CLARIFY,ask("两百元的耳机",null).intent());
+        assertEquals(Intent.SEARCH,ask("两百块以内的耳机",null).intent());
+        assertEquals(Intent.SEARCH,ask("两百元的耳机",null).intent());
         assertEquals(Intent.CLARIFY,ask("耳机预算两张百元钞",null).intent());
         assertEquals(Intent.CLARIFY,ask("有货吗",null).intent());
         assertEquals(Intent.STOCK,ask("第二款有货吗",list.context()).intent());
@@ -177,6 +177,33 @@ class AssistantTest {
         assertEquals("100.00",range.minPrice());
         assertEquals("180.00",range.maxPrice());
         assertNull(ask("改成150元以内",range).context().minPrice());
+    }
+
+    @Test
+    void preserveConstraintsAndCompare() throws Exception {
+        var partial=ask("两百以内",null);
+        assertEquals(Intent.CLARIFY,partial.intent());
+        var first=ask("耳机",partial.context());
+        assertEquals("200.00",first.context().maxPrice());
+        var range=ask("三百到五百的显示器",null).context();
+        assertEquals("300.00",range.minPrice());
+        assertEquals("500.00",range.maxPrice());
+        var filtered=ask("主动降噪蓝牙耳机",null);
+        var refined=ask("黑色的呢",filtered.context());
+        assertEquals(List.of(Attribute.ANC,Attribute.BLUETOOTH),refined.context().attributes());
+        assertEquals(List.of(Attribute.BLUETOOTH),ask("不要求主动降噪",refined.context()).context().attributes());
+        var a=create(client+" A","支持主动降噪。连接方式：无线。",sku("黑色","Pro","100.00",2));
+        create(client+" B","支持主动降噪。可能不支持主动降噪。",sku("黑色","Pro","130.00",2));
+        var rows=ask("《"+client+"》降噪耳机",null).products();
+        assertEquals(List.of(a.card().id()),rows.stream().map(Product::id).toList());
+        var pair=ask("最贵的耳机《"+client+"》",null);
+        assertEquals("130.00",pair.products().get(0).price());
+        var cheaper=ask("便宜一点",pair.context());
+        assertEquals("100.00",cheaper.products().get(0).price());
+        var comparison=ask("第一款和第二款对比",pair.context());
+        assertEquals("30.00",comparison.comparison().difference());
+        assertEquals(pair.context(),comparison.context());
+        assertEquals(Intent.CLARIFY,ask("第一款和第一款对比",pair.context()).intent());
     }
 
     @Test
