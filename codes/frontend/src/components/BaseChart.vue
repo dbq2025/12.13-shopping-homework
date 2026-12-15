@@ -7,15 +7,16 @@ import { CanvasRenderer } from 'echarts/renderers'
 
 use([BarChart,PieChart,GridComponent,TooltipComponent,CanvasRenderer])
 const props=defineProps<{option:EChartsCoreOption}>()
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const host=ref<HTMLDivElement>()
 let chart:ECharts|undefined
 const observer=new ResizeObserver(()=>chart?.resize())
 onMounted(()=>{
   chart=init(host.value!)
-  chart.setOption(props.option)
+  chart.setOption({...props.option,animation:!reduced})
   observer.observe(host.value!)
 })
-watch(()=>props.option,option=>chart?.setOption(option,true))
+watch(()=>props.option,option=>chart?.setOption({...option,animation:!reduced},true))
 onBeforeUnmount(()=>{
   observer.disconnect()
   chart?.dispose()

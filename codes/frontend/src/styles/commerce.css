@@ -127,3 +127,17 @@ h2 { font-size:20px; margin:0 0 20px }
   .sidebar a { width:33%; justify-content:center }
   .batch .el-button { padding-inline:8px }
 }
+.basket .el-input-number {
+  --el-border-color:#788da9;
+  --el-border-color-hover:#245bd6;
+  --el-input-border-color:#788da9;
+  --el-input-hover-border-color:#245bd6;
+  --el-fill-color-light:#edf3fd;
+}
+.basket .el-input-number .el-input__wrapper { min-height:32px }
+.basket .el-input-number { height:32px; line-height:30px }
+.basket .el-input-number [role=button] { line-height:30px }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition-duration:0s!important; animation-duration:.01ms!important; animation-iteration-count:1!important }
+}

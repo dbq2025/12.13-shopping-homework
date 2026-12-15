@@ -15,6 +15,7 @@ for(const key of ['categoryId','keyword','minPrice','maxPrice']){
   const value=route.query[key]
   if(typeof value==='string'&&value.trim()) filter[key]=value.trim()
 }
+const pageSize=props.favorites?12:20
 const start=Number(route.query.page)||1
 const store=useFavorites(),data=ref<Page<Card>>(),error=ref(''),loading=ref(false)
 function search(query:Record<string,string>,page=1){
@@ -26,10 +27,10 @@ async function load(page=1){
   loading.value=true
   error.value=''
   try{
-    const params={page,size:12}
+    const params={page,size:pageSize}
     const result=props.favorites?await request<Page<Card>>('GET','/favorites',params):await products({...filter,...params})
     if(current!==seq) return
-    if(!result.records.length&&page>1) return await router.replace({path:route.path,query:{...filter,page:Math.max(1,Math.ceil(result.total/12))}})
+    if(!result.records.length&&page>1) return await router.replace({path:route.path,query:{...filter,page:Math.max(1,Math.ceil(result.total/pageSize))}})
     data.value=result
   }catch(e){if(current===seq) error.value=messageOf(e)}
   finally{if(current===seq) loading.value=false}
@@ -50,7 +51,7 @@ onMounted(()=>load(Number.isSafeInteger(start)&&start>0?start:1))
 <div class="grid"><ProductCard v-for="p in data.records" :key="p.id" :item="p">
 <ElButton v-if="favorites" link @click="remove(p.id)">取消收藏</ElButton>
 </ProductCard></div>
-<ElPagination :current-page="data.page" :total="data.total" :page-size="12" layout="total,prev,pager,next" @current-change="search(filter,$event)"/>
+<ElPagination :current-page="data.page" :total="data.total" :page-size="pageSize" layout="total,prev,pager,next" @current-change="search(filter,$event)"/>
 </template>
 <p class="blank" v-else>{{favorites?'还没有收藏商品':'没有匹配的商品，请调整筛选条件'}}　<router-link to="/products">浏览全部商品</router-link></p>
 </section>
