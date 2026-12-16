@@ -1,6 +1,6 @@
 # E3 · 校园数码商城智能客服设计
 
-2026-12-16 · 规划基线 `abf136b` · E3.1 审核通过，E3.2 用户审核通过。[交接指南](E3-DEVELOPMENT-HANDOFF.md) · [阶段任务](tickets/E3-ai-support.md) · [进度](MILESTONES.md)
+2026-12-16 · 规划基线 `abf136b` · E3.1 审核通过，E3.2 用户审核通过，E3.3 已完成对照与回归，用户审核通过。[交接指南](E3-DEVELOPMENT-HANDOFF.md) · [阶段任务](tickets/E3-ai-support.md) · [进度](MILESTONES.md)
 
 ## 1. 目标与边界
 
