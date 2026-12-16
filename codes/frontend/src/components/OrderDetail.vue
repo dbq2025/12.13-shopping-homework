@@ -4,9 +4,11 @@ import { useRoute } from 'vue-router'
 import { ElButton, ElMessage, ElMessageBox } from 'element-plus'
 import { actions, order, processOrder, type Action, type Order } from '../api/order'
 import { ApiError, messageOf } from '../utils/request'
+import { useSupport } from '../stores/support'
 import OrderStatus from './OrderStatus.vue'
 import OrderSummary from './OrderSummary.vue'
 
+const support=useSupport()
 const route=useRoute(), admin=!!route.meta.admin
 const data=ref<Order>(), busy=ref(false), error=ref('')
 const available=computed<Action[]>(()=>{
@@ -50,6 +52,10 @@ async function run(action:Action){
   }finally{busy.value=false}
 }
 watch(()=>route.params.id,load,{immediate:true})
+// 管理员可能在咨询期间发货。仍由原详情接口决定按钮与时间线。
+watch(()=>support.turns.at(-1)?.reply?.order, facts=>{
+  if(!admin && facts && facts.id===data.value?.id && facts.status!==data.value.status) void load()
+})
 </script>
 <template>
 <section :class="{shop:!admin}">
@@ -58,7 +64,10 @@ watch(()=>route.params.id,load,{immediate:true})
   <div class="list">
     <p v-if="error" class="error">{{error}} <ElButton @click="load">重试</ElButton></p>
     <template v-else-if="data">
-      <div class="orderhead"><OrderStatus :status="data.status"/> <strong>订单进度</strong></div>
+      <div class="orderhead"><OrderStatus :status="data.status"/> <strong>订单进度</strong>
+        <ElButton v-if="!admin" type="primary" plain size="small" :disabled="busy"
+          @click="support.consult(data.id,data.orderNo)">咨询这笔订单</ElButton>
+      </div>
       <ol class="timeline">
         <li v-for="step in steps" :key="step.label" :class="{done:step.time}">
           {{step.label}}<time>{{step.time?.slice(0,19).replace('T',' ')||'—'}}</time>

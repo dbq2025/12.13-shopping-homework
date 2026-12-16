@@ -24,13 +24,22 @@ class SupportRateLimiter {
     }
 
     void check(String ip) {
+        check("mall:support:faq:" + ip, true);
+    }
+
+    void checkOrder(String user) {
+        check("mall:support:order:" + user, false);
+    }
+
+    private void check(String key, boolean allowFallback) {
         Long count;
         try {
-            count = redis.execute(COUNT, List.of("mall:support:faq:" + ip));
+            count = redis.execute(COUNT, List.of(key));
         } catch (DataAccessException e) {
             count = null;
         }
-        if ((count == null ? localCount(ip) : count) > 20)
+        if (count == null && !allowFallback) throw new ApiException(50302, "订单咨询暂时不可用");
+        if ((count == null ? localCount(key) : count) > 20)
             throw new ApiException(42902, "咨询过于频繁，请稍后再试");
     }
 

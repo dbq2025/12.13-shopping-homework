@@ -1,6 +1,6 @@
 # E3 · 校园数码商城智能客服设计
 
-2026-12-16 · 规划基线 `abf136b` · E3.1 审核通过，E3.2 待授权。[交接指南](E3-DEVELOPMENT-HANDOFF.md) · [阶段任务](tickets/E3-ai-support.md) · [进度](MILESTONES.md)
+2026-12-16 · 规划基线 `abf136b` · E3.1 审核通过，E3.2 用户审核通过。[交接指南](E3-DEVELOPMENT-HANDOFF.md) · [阶段任务](tickets/E3-ai-support.md) · [进度](MILESTONES.md)
 
 ## 1. 目标与边界
 
@@ -71,7 +71,7 @@ E3 是个人 AI 编程练习，独立于课程 M1–M4 和导购 E1/E2。用户�
 
 ## 3. 拟定 HTTP 契约
 
-本节仅供开发对齐，当前 [API.md](API.md) 未变。实施时仅由后端按项目确认流程增量同步当阶段契约。两接口均为 JSON POST，一次完整返回，沿用 Result 外层。成功 HTTP 200、code=0，错误 data=null。ID 为正 long 范围十进制字符串，money 为两位小数字符串，time 为带 +08:00 的 ISO 8601 字符串。除标注可省略外字段必传，空数组用 []。
+E3.1、E3.2 已同步至 [API.md](API.md)。实施时仅由后端按项目确认流程增量同步当阶段契约。两接口均为 JSON POST，一次完整返回，沿用 Result 外层。成功 HTTP 200、code=0，错误 data=null。ID 为正 long 范围十进制字符串，money 为两位小数字符串，time 为带 +08:00 的 ISO 8601 字符串。除标注可省略外字段必传，空数组用 []。
 
 | 接口 | 权限 | 请求体 | 返回 data |
 |---|---|---|---|

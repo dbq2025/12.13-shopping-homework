@@ -144,6 +144,14 @@ E2 导购请求不附加登录令牌，等待上限 18 秒，不自动重试。�
 
 成功沿用 Result，data 含 answer:s 纯文本、intent:FAQ / CLARIFY / ORDER_REQUIRED / GUIDE / UNSUPPORTED、topicId:s/null、evidence:{id:s,title:s}[]（仅实际引用）、suggestions:s[]（至多三条）、action:LOGIN / CART / ORDERS / GUIDE / null、mode:LOCAL。具体订单只指路。无依据和澄清也返回 200/0。失败不更新主题。格式错误 400/40001，超限 429/42902，知识不可用 503/50302，data 均为 null。
 
+## E3.2 · 本人订单咨询
+
+**POST /api/support/orders/{id}/ask**，仅 USER，必须携带登录令牌。路径为订单主键 ID。JSON 请求只接受 message:s（去首尾空白后 1–300 字），不接受查询参数。每轮按当前登录用户重新查询本人订单，只读，不执行交易。按用户独立限流，每 60 秒 20 次。
+
+成功沿用公共客服响应结构，intent 为 ORDER_STATUS / ORDER_AMOUNT / ORDER_TIME / ORDER_ACTION / CLARIFY / UNSUPPORTED，topicId 固定 null，action 为 ORDER_DETAIL（当前已核验订单详情）或 null，mode 为 LOCAL。增加 order:{id:ID,status:State,amount:money/null,events:Event[]}，仅金额咨询返回金额。Event 为 {type:CREATED / PAID / SHIPPED / COMPLETED / CANCELLED,time:time}，仅返回相关且已发生的事件。无依据和无法代办仍为 200/0。
+
+格式错误 40001，未登录或失效 40102，角色不符 40301，禁用 40302，非本人及不存在统一 40401，超限 42902，订单或所需知识不可用 50302。认证基础设施异常沿用 50001，不降级为匿名。
+
 ## 报文示例（虚构，供双端对齐）
 
 POST /api/orders/preview 请求和 HTTP 200 响应依次为

@@ -1,11 +1,11 @@
 # E3 · 智能客服新对话交接指南
 
-**E3.1 已审核通过，E3.2 待计划审核与开发授权。** 2026-12-16，规划基线 `abf136b`。按[项目进度](MILESTONES.md)，课程商城 M1–M4、AI 导购 E1/E2 已验收。可查[前端 M4](../tests/frontend/M4.md)、[后端 M4](../tests/backend/M4.md)、[E1.3](../tests/E1/E1.3.md)、[E2](../tests/E2/E2.md)。这些是历史记录，开发时需重新核对环境。后续阶段先给计划，实施和本地提交分别等待用户授权。
+**E3.1 已审核通过，E3.2 已完成联调并通过用户审核。** 2026-12-16，规划基线 `abf136b`。按[项目进度](MILESTONES.md)，课程商城 M1–M4、AI 导购 E1/E2 已验收。可查[前端 M4](../tests/frontend/M4.md)、[后端 M4](../tests/backend/M4.md)、[E1.3](../tests/E1/E1.3.md)、[E2](../tests/E2/E2.md)。这些是历史记录，开发时需重新核对环境。后续阶段先给计划，实施和本地提交分别等待用户授权。
 
 ## 一、接手顺序
 
 1. 阅读全局协作约定和[项目规则](../AGENTS.md)，再读本指南、[技术设计](E3-AI-SUPPORT.md)、[任务单](tickets/E3-ai-support.md)。
-2. 对照 [SPEC](SPEC.md)、[API](API.md)、[MILESTONES](MILESTONES.md)、[E2 导购设计](E2-AI-ASSISTANT.md)。E3.1 已写入 API.md，订单接口仍为拟定契约。遇到业务冲突先给出证据和影响。
+2. 对照 [SPEC](SPEC.md)、[API](API.md)、[MILESTONES](MILESTONES.md)、[E2 导购设计](E2-AI-ASSISTANT.md)。E3.1 和 E3.2 均已写入 API.md。遇到业务冲突先给出证据和影响。
 3. 检查 `git status --short`、当前版本、已有修改与双端交接记录。规划时 AGENTS.md 已有修改，另有未跟踪的商城复盘文档，勿覆盖。以接手时状态为准。
 4. 仅在用户授权后开展当期开发。后端先按确认流程同步当期契约、交付最小真实接口，前端接入后共同验证。E3.2、E3.3 均须等上一阶段审核通过。无需重复询问已确认的产品选择。
 

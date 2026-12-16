@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { ask, type Question, type Reply } from '../api/support'
+import { ask, askOrder, type Question, type Reply } from '../api/support'
 import { useAuth } from './auth'
 import { messageOf } from '../utils/request'
 
@@ -8,6 +8,8 @@ interface Turn { question:Question; reply?:Reply; error?:string }
 
 export const useSupport = defineStore('support', () => {
   const auth = useAuth()
+  const open = ref(false)
+  const selected = ref<{id:string; label:string}>()
   const turns = ref<Turn[]>([])
   const draft = ref('')
   const busy = ref(false)
@@ -29,7 +31,21 @@ export const useSupport = defineStore('support', () => {
     draft.value = ''
     topicId = undefined
   }
-  watch(() => auth.token, clear, { flush:'sync' })
+  function leaveOrder() {
+    if (selected.value) clear()
+    selected.value = undefined
+  }
+  function consult(id:string, number:string) {
+    if (auth.user?.role !== 'USER') return
+    clear()
+    selected.value = {id, label:'•••• ' + number.slice(-4)}
+    open.value = true
+  }
+  watch(open, visible => { if (!visible) leaveOrder() }, {flush:'sync'})
+  watch(() => auth.token, () => {
+    if (selected.value) open.value = false
+    clear()
+  }, { flush:'sync' })
 
   async function send(quick?:string, retry=false) {
     if (busy.value) return
@@ -48,7 +64,9 @@ export const useSupport = defineStore('support', () => {
     turn.error = undefined
     // 控制器对象同时标识本次请求，旧响应和 finally 都不能更新新一轮。
     try {
-      const reply = await ask(turn.question, current.signal)
+      const order = selected.value
+      const reply = order ? await askOrder(order.id, turn.question.message, current.signal)
+                          : await ask(turn.question, current.signal)
       if (pending !== current) return
       turn.reply = reply
       topicId = reply.topicId ?? undefined
@@ -61,5 +79,5 @@ export const useSupport = defineStore('support', () => {
       }
     }
   }
-  return { turns, draft, busy, send, stop, clear }
+  return { open, selected, leaveOrder, consult, turns, draft, busy, send, stop, clear }
 })
