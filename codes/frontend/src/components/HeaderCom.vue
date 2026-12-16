@@ -7,6 +7,7 @@ import { logout } from '../api/auth'
 import { messageOf } from '../utils/request'
 import ShopIcon from './ShopIcon.vue'
 
+defineEmits<{ support: [] }>()
 const route=useRoute(), router=useRouter(), auth=useAuth()
 const keyword=ref(''), busy=ref(false)
 watch(()=>route.query.keyword, value=>{
@@ -35,6 +36,7 @@ async function signOut() {
       <button aria-label="搜索"><ShopIcon name="search"/></button>
     </form>
     <nav aria-label="账号导航">
+      <button v-if="!route.meta.admin && route.name!=='AdminLogin'" aria-haspopup="dialog" @click="$emit('support')">智能客服</button>
       <router-link v-if="route.path!=='/'" to="/products">全部商品</router-link>
       <template v-if="auth.user?.role!=='ADMIN'">
         <router-link to="/favorites" aria-label="我的收藏"><ShopIcon name="heart"/><span>收藏</span></router-link>

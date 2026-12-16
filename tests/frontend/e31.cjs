@@ -1,0 +1,160 @@
+// 从项目根运行。仅限已关闭模型的本地 E3.1 预览。测试登录令牌由标准输入管道传入。
+const {chromium} = require('playwright-core')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const url = 'http://127.0.0.1:5181'
+const faq = '**/api/support/faq'
+async function run() {
+  assert.equal(process.env.E31_OFFLINE,'1')
+  const token=fs.readFileSync(0,'utf8').trim()
+  if (!token) throw Error('需要隔离库测试会话')
+  const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking','--disable-breakpad','--disable-crash-reporter']})
+  try {
+    console.log('Chrome',browser.version())
+    const page=await browser.newPage({viewport:{width:1366,height:768}})
+    page.setDefaultTimeout(8000)
+    const find=s=>page.locator(s)
+    const btn=name=>page.getByRole('button',{name,exact:true})
+    const panel=find('.support-panel'), input=panel.locator('textarea')
+    const open=async()=>{await btn('智能客服').click(); await input.waitFor()}
+    const answer=panel.locator('article:last-child .response')
+    const requests=[], errors=[]
+    page.on('pageerror',()=>errors.push('pageerror'))
+    page.on('request',r=>{if(r.url().endsWith('/support/faq')) requests.push(r)})
+    async function ask(q) {
+      const pending=page.waitForResponse(faq)
+      if(typeof q==='string') {await input.fill(q);await input.press('Enter')}
+      else await q()
+      const res=await pending
+      assert.equal(res.status(),200)
+      const {data}=await res.json()
+      assert.equal(data.mode,'LOCAL')
+      await answer.filter({hasText:data.answer}).waitFor()
+      return data
+    }
+    async function hold() {
+      let release,ready
+      const gate=new Promise(r=>release=r), started=new Promise(r=>ready=r)
+      await page.route(faq,async route=>{
+        const response=await route.fetch()
+        assert.equal(response.status(),200)
+        ready()
+        await gate
+        await route.fulfill({response}).catch(()=>{})
+      },{times:1})
+      await input.fill('那怎么操作')
+      await input.press('Enter')
+      await input.press('Enter')
+      await started
+      return release
+    }
+    async function fits() {
+      await page.waitForFunction(()=> {
+        const el=document.querySelector('.support-panel')
+        if (getComputedStyle(el).transform!=='none' || el.parentNode.scrollLeft) return false
+        const rect=el.getBoundingClientRect()
+        return rect.left>=-1 && Math.abs(rect.right-innerWidth)<=1 && Math.abs(rect.bottom-innerHeight)<=1
+      })
+      return page.evaluate(()=>['html','.mast','.support-panel','.conversation','.editor'].every(s=>{
+        const el=document.querySelector(s)
+        return el.scrollWidth<=el.clientWidth+1
+      }))
+    }
+    await page.goto(url)
+    await open()
+    await input.fill('测试')
+    await input.press('Shift+Enter')
+    assert((await input.inputValue()).includes('\n'))
+    await input.dispatchEvent('keydown',{key:'Enter',isComposing:true})
+    assert.equal(requests.length,0)
+    await input.fill('')
+    await ask(()=>panel.locator('section button').filter({hasText:'订单怎么取消'}).click())
+    await panel.getByText('依据 · 订单取消规则').waitFor()
+    assert(await fits())
+    await page.screenshot({path:'tests/frontend/screenshots/e31-desktop.png'})
+    assert.equal((await ask('付过钱呢')).topicId,'ORDER_CANCEL')
+    const release=await hold()
+    await btn('停止').click()
+    assert.equal(requests.length,3)
+    await ask(()=>btn('重试').click())
+    release()
+    assert.deepEqual(requests[2].postDataJSON(),requests[3].postDataJSON())
+    assert.equal(await panel.locator('article').count(),3)
+    await ask(()=>panel.locator('.suggestions button').first().click())
+    await btn('清空对话').click()
+    await ask('<img src=x onerror=alert(1)>')
+    assert.equal(await panel.locator('img').count(),0)
+    assert((await panel.innerText()).includes('<img'))
+    assert(!await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,location.href]).includes('onerror')))
+    await page.reload()
+    await open()
+    assert.equal(await panel.locator('article').count(),0)
+    console.log('keyboard, FAQ, evidence, follow-up, stop/retry, no duplicates, clear, text and refresh OK')
+    await page.setViewportSize({width:375,height:812})
+    assert.equal((await ask('我这单发货了吗')).intent,'ORDER_REQUIRED')
+    assert(await fits())
+    await page.screenshot({path:'tests/frontend/screenshots/e31-mobile.png'})
+    await panel.locator('.link').click()
+    await page.waitForURL('**/login?redirect=/orders')
+    await open()
+    await ask('想买耳机，给我推荐一下')
+    await panel.locator('.link').last().click()
+    await page.waitForURL(url+'/')
+    await find('.guide').click()
+    assert.equal(await find('.history article').count(),0)
+    for(const q of ['200元以内的耳机','黑色的呢']) {
+      const pending=page.waitForResponse('**/api/assistant/chat')
+      await find('.compose textarea').fill(q)
+      await find('.compose textarea').press('Enter')
+      const {data}=await (await pending).json()
+      assert.equal(data.mode,'LOCAL')
+      assert(data.products.length>0)
+      if(q.includes('黑色')) assert(data.products.every(p=>p.color==='黑色' && Number(p.price)<=200))
+    }
+    const card=find('.history article:nth-of-type(2) .pick').first()
+    await card.waitFor()
+    const href=await card.getAttribute('href')
+    await card.click()
+    await page.waitForURL(url+href)
+    await find('.guide-panel').waitFor({state:'hidden'})
+    await page.getByText('立即购买',{exact:true}).waitFor()
+    console.log('375px order redirect and guide search/refine/SKU OK')
+    await page.evaluate(t=>sessionStorage.setItem('token',t),token)
+    await page.goto(url)
+    await btn('退出登录').waitFor()
+    await open()
+    await ask('怎么加购')
+    await panel.locator('.link').click()
+    await page.waitForURL(url+'/cart')
+    await open()
+    const done=await hold()
+    await page.keyboard.press('Escape')
+    await btn('退出登录').click()
+    await page.waitForURL(url+'/login')
+    done()
+    await open()
+    await page.waitForTimeout(400)
+    assert.equal(await panel.locator('article').count(),0)
+    assert(requests.every(r=>!r.headers().authorization))
+    await page.goto(url)
+    await open()
+    assert(await fits())
+    await page.screenshot({path:'tests/frontend/screenshots/e31-welcome.png'})
+    // 另起限流窗口，保留真实每分钟 20 次的默认设置。
+    await page.waitForTimeout(61000)
+    await ask('验证码能用几次')
+    for(let i=0;i<9;i++) await ask('如何发货')
+    await ask('怎么注册')
+    assert.equal(await panel.locator('article').count(),10)
+    assert(!(await panel.innerText()).includes('验证码能用几次'))
+    await panel.locator('.link').last().click()
+    await page.waitForURL(url+'/login')
+    console.log('fresh mobile, 10 turn cap and login action OK')
+    await page.goto(url+'/admin/login')
+    await find('h1').waitFor()
+    assert.equal(await btn('智能客服').count(),0)
+    assert.deepEqual(errors,[])
+    console.log('logged in anonymous FAQ, cart, logout during request, admin login OK',requests.length)
+  } finally {await browser.close()}
+}
+run().catch(e=>{ console.error(e); process.exitCode=1 })

@@ -1,6 +1,7 @@
 package com.campus.mall.security;
 
 import com.campus.mall.common.ApiException;
+import com.campus.mall.support.Support;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -30,7 +31,8 @@ final class BearerFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return PUBLIC.contains(request.getServletPath())
-                || ("POST".equals(request.getMethod()) && CHAT.equals(request.getServletPath()));
+                || ("POST".equals(request.getMethod()) && (CHAT.equals(request.getServletPath())
+                    || Support.FAQ_PATH.equals(request.getServletPath())));
     }
 
     @Override

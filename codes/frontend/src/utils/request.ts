@@ -9,6 +9,7 @@ export const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : '暂时无法连接服务，请稍后重试'
 
 http.interceptors.request.use(config => {
+  if (config.method === 'post' && config.url === '/support/faq') return config
   if (config.url === '/assistant/chat') {
     config.timeout = 18000
     return config

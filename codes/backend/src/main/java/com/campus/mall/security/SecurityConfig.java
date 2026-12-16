@@ -1,6 +1,7 @@
 package com.campus.mall.security;
 
 import com.campus.mall.common.ApiException;
+import com.campus.mall.support.Support;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -38,7 +39,7 @@ public class SecurityConfig {
                 .addFilterBefore(new BearerFilter(sessions, json), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(BearerFilter.PUBLIC.toArray(String[]::new)).permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, BearerFilter.CHAT).permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, BearerFilter.CHAT, Support.FAQ_PATH).permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/uploads/**", "/api/categories",
                                 "/api/home", "/api/products", "/api/products/*").permitAll()
                         .requestMatchers("/api/favorites/**", "/api/cart/**", "/api/orders/**").hasRole("USER")

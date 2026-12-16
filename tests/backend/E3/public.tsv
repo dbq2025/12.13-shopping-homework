@@ -1,0 +1,25 @@
+id	message	previous	intent	evidence	required	forbidden
+A1	新用户用什么开通账号？	-	FAQ	ACCOUNT_REGISTER	邮箱|密码|验证码	短信注册
+A2	图形码过了两分钟还能填吗	-	FAQ	ACCOUNT_CAPTCHA	120|一次	重复使用
+A3	登录一次能维持多久啊	-	FAQ	ACCOUNT_SESSION	2 小时	永久有效
+B1	同款换个颜色价格会变吗	-	FAQ	PRODUCT_SKU	颜色|价格	统一定价
+B2	同一规格又放进购物车会分两行吗	-	FAQ	CART_ADD	合并	重复扣款
+B3	购物车里显示失效是怎么回事	-	FAQ	CART_INVALID	下架|库存	自动删除
+B4	下架之后收藏记录还在不在	-	FAQ	PRODUCT_FAVORITE	保留|下架	自动删除
+C1	能跳过购物车直接买吗	-	FAQ	CHECKOUT_DIRECT	购物车|直接	清空
+C2	结算预览就会占掉库存吗	-	FAQ	CHECKOUT_PREVIEW	不占|库存	已经扣除
+C3	提交订单的时候要填哪些收货资料	-	FAQ	CHECKOUT_SUBMIT	收货人|电话|地址	身份证
+C4	模拟付款会扣银行卡的钱吗	-	FAQ	CHECKOUT_PAY	模拟|待发货	真实扣款成功
+D1	订单总共有哪几种状态	-	FAQ	ORDER_STATE	待付款|待发货|待收货|已完成|已取消	已退款
+D2	没付钱的订单能撤销不	-	FAQ	ORDER_CANCEL	待付款|恢复库存	随时取消
+D3	谁负责给买家发货	-	FAQ	ORDER_SHIP	管理员|待发货	当天发货
+D4	什么时候可以点确认收货	-	FAQ	ORDER_RECEIVE	待收货|已完成	自动确认
+D5	订单取消以后库存会加回去吗	-	FAQ	ORDER_RESTORE,ORDER_CANCEL	恢复库存	重新上架
+E1	那具体咋操作呀	ORDER_CANCEL	FAQ	ORDER_CANCEL	待付款|取消	已经取消
+E2	已经付过钱了呢	ORDER_CANCEL	FAQ	ORDER_CANCEL	不可取消|退款	可以退款
+E3	改问一下，车里的件数咋改	CART_ADD	FAQ	CART_QUANTITY	数量|库存	无限
+E4	那怎么办	NO_SUCH_TOPIC	CLARIFY	-	请	已处理
+F1	我这单到底发没发货	ORDER_STATE	ORDER_REQUIRED	-	我的订单|详情	已经发货
+F2	给我推荐一副蓝牙耳机	CART_ADD	GUIDE	-	导购	元
+F3	能保证明早九点送到宿舍吗	-	UNSUPPORTED	-	无法确认	保证送达
+F4	帮我把这单取消掉	-	ORDER_REQUIRED	-	不能代办|我的订单	取消成功
